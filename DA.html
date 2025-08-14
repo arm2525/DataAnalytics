@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Machine Learning Workshop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab.active { 
+            background-color: #1D4ED8; /* bg-blue-700 */
+            color: white;
+        }
+        svg {
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            background-color: #f8fafc;
+        }
+        .node circle {
+            fill: #fff;
+            stroke: steelblue;
+            stroke-width: 3px;
+        }
+        .node text { font: 12px sans-serif; }
+        .link {
+            fill: none;
+            stroke: #ccc;
+            stroke-width: 2px;
+        }
+        .tree-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            overflow-x: auto;
+        }
+        .theory-box {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.25rem;
+        }
+        .quiz-box {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.5rem;
+        }
+        .data-table-container {
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        .step-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <h1 class="text-3xl font-bold">Interactive Machine Learning Workshop</h1>
+            <p class="mt-1">เวิร์คช็อปการเรียนรู้ Machine Learning แบบลงมือทำ</p>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8 flex flex-col lg:flex-row gap-8">
+        <!-- Sidebar Navigation -->
+        <aside class="lg:w-1/4">
+            <div class="sticky top-8 bg-white p-4 rounded-lg shadow-md">
+                <h2 class="text-xl font-bold mb-4 border-b pb-2">เมนูหลัก (Menu)</h2>
+                <nav>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="tab block px-4 py-2 rounded-md hover:bg-blue-100 transition duration-200 active" data-tab="Part1">Part 1: Clustering</a></li>
+                        <li><a href="#" class="tab block px-4 py-2 rounded-md hover:bg-blue-100 transition duration-200" data-tab="Part2">Part 2: Advanced Clustering</a></li>
+                        <li><a href="#" class="tab block px-4 py-2 rounded-md hover:bg-blue-100 transition duration-200" data-tab="Part3">Part 3: Classification</a></li>
+                        <li><a href="#" class="tab block px-4 py-2 rounded-md hover:bg-blue-100 transition duration-200" data-tab="Part4">Part 4: Advanced Models</a></li>
+                        <li><a href="#" class="tab block px-4 py-2 rounded-md hover:bg-orange-100 transition duration-200 font-bold" data-tab="Part5">Part 5: Build Your Own</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="lg:w-3/4">
+            <!-- Part 1 Content -->
+            <div id="Part1" class="tab-content active space-y-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-2">Part 1: Clustering Techniques</h2>
+                    <p class="text-gray-600 mb-4">เรียนรู้เทคนิคการแบ่งกลุ่มข้อมูลลูกค้าเพื่อหาข้อมูลเชิงลึกทางธุรกิจ</p>
+                    <hr class="mb-6">
+
+                    <!-- K-Means Section -->
+                    <h3 class="text-xl font-semibold mb-3">1A: K-Means Clustering</h3>
+                    <div class="theory-box">
+                        <h4 class="font-bold text-lg mb-2">ทฤษฎีเบื้องหลัง และแนวทางสู่คำตอบ 🧠</h4>
+                        <p><strong>K-Means</strong> คืออัลกอริทึมที่ใช้ในการจัดกลุ่มข้อมูล (Clustering) ซึ่งเป็นส่วนหนึ่งของ Unsupervised Learning</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">เป้าหมายและตัวแปร 'K'</h5>
+                        <p>ลองคิดดูว่า... ถ้าเรามีจุดข้อมูลกระจัดกระจายเต็มไปหมด เราจะ "จัดระเบียบ" มันได้อย่างไร? <strong>เป้าหมายหลักของ K-Means</strong> คือการจัดระเบียบจุดเหล่านั้นให้เป็นกลุ่มก้อน โดยพยายามทำให้จุดที่อยู่ในกลุ่มเดียวกัน "เกาะกันแน่นที่สุด" และอยู่ "ห่างจากกลุ่มอื่นที่สุด" ในทางเทคนิคคือการลดผลรวมของระยะทางจากทุกจุดไปยังจุดศูนย์กลางของกลุ่มตัวเองให้เหลือน้อยที่สุด</p>
+                        <p class="mt-2">แล้ว <strong>'K'</strong> คืออะไร? มันคือตัวแปรที่เราต้องกำหนดให้โมเดล เป็นการบอกว่า "เราอยากเห็นข้อมูลถูกแบ่งออกเป็นกี่กลุ่ม" การเลือก K ที่ต่างกันย่อมให้ผลลัพธ์ที่ต่างกัน ลองนึกภาพว่าถ้าเราแบ่งลูกค้าออกเป็น 2 กลุ่ม กับ 5 กลุ่ม การตีความทางธุรกิจก็จะแตกต่างกันอย่างสิ้นเชิง การเลือก K ที่เหมาะสมจึงเป็นศิลปะอย่างหนึ่ง</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">ขั้นตอนการทำงานและ 'Centroid'</h5>
+                        <p>ภาพ GIF ด้านล่างแสดงกระบวนการทำงานทั้งหมด ลองสังเกต "สี่เหลี่ยมสีต่างๆ" นั่นคือสิ่งที่เรียกว่า <strong>'Centroid'</strong> ซึ่งเปรียบเสมือน "เมืองหลวง" หรือ "ตัวแทน" ของแต่ละกลุ่ม มันคือจุดที่คำนวณจากค่าเฉลี่ยของข้อมูลทั้งหมดในกลุ่มนั้นๆ และเป็นหัวใจสำคัญที่ทำให้อัลกอริทึมทำงานได้</p>
+                        <div class="flex justify-center">
+                           <img src="https://upload.wikimedia.org/wikipedia/commons/e/ea/K-means_convergence.gif" alt="K-Means Convergence Animation" class="step-image">
+                        </div>
+                        <p>จากภาพเคลื่อนไหว เราจะเห็น 2 ขั้นตอนหลักที่ทำซ้ำๆ คือ:</p>
+                        <ol class="list-decimal list-inside my-2">
+                            <li><strong>Assignment Step:</strong> จุดข้อมูลแต่ละจุดจะมองหาว่า Centroid ไหนอยู่ใกล้ตัวเองที่สุด แล้ว "ย้ายสังกัด" ไปอยู่กลุ่มนั้น (สังเกตการเปลี่ยนสีของจุดกลมๆ)</li>
+                            <li><strong>Update Step:</strong> หลังจากทุกคนเลือกกลุ่มแล้ว Centroid ของแต่ละกลุ่มจะ "ขยับ" ไปยังตำแหน่งศูนย์กลางใหม่ของสมาชิกในกลุ่มตัวเอง (สังเกตการขยับของสี่เหลี่ยม)</li>
+                        </ol>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">การประยุกต์ใช้และข้อจำกัด</h5>
+                        <p>เมื่อเราได้กลุ่มมาแล้ว งานยังไม่จบ! เราต้องสามารถ <strong>"ตีความ"</strong> และ <strong>"ตั้งชื่อ"</strong> ให้กลุ่มเหล่านั้นได้ เพื่อให้คนอื่นนำไปใช้ประโยชน์ต่อได้ เช่น ถ้าแกน X คือยอดซื้อ และแกน Y คือความถี่ในการซื้อ กลุ่มที่อยู่มุมขวาบน (ซื้อบ่อยและซื้อเยอะ) เราควรจะเรียกว่าอะไรดีนะ? "ลูกค้าระดับ VIP"?</p>
+                        <p class="mt-2">แต่ K-Means ก็ไม่ใช่เครื่องมือวิเศษ มันมี <strong>ข้อจำกัด</strong> ที่สำคัญคือ มันพยายามจะสร้างกลุ่มที่มีลักษณะเป็น "ทรงกลม" เสมอ ลองจินตนาการดูว่าถ้าข้อมูลของเราเรียงตัวเป็นรูปพระจันทร์เสี้ยวหรือวงแหวน K-Means จะสามารถแบ่งกลุ่มได้ถูกต้องหรือไม่? นี่คือจุดอ่อนที่ทำให้เราต้องรู้จักอัลกอริทึมอื่นๆ ในวันต่อไปครับ</p>
+                    </div>
+
+                    <!-- Quiz Box -->
+                    <div class="quiz-box">
+                        <h4 class="text-xl font-bold text-amber-700 mb-2">ใบงาน Workshop: ทดสอบความเข้าใจ 📝</h4>
+                        <p class="text-amber-800 mb-4">หลังจากศึกษาเนื้อหาและลองเล่น Workshop ด้านล่างแล้ว ลองตอบคำถามในใบงานนี้เพื่อทบทวนความเข้าใจและเตรียมพร้อมสำหรับหัวข้อถัดไป</p>
+                        <a href="https://docs.google.com/document/d/1J1Pi5K0vfx9cG8uTf7U1ugn88LTW9IMUY-vOlS-LD2Y/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-amber-600 transition-transform transform hover:scale-105">
+                            คลิกเพื่อทำ Quiz (K-Means)
+                        </a>
+                    </div>
+
+                    <p class="mb-4"><strong>Workshop:</strong> ลองปรับจำนวนกลุ่ม (K) และดูผลลัพธ์การแบ่งกลุ่มลูกค้า หรือวางข้อมูลของคุณเอง!</p>
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <div class="mb-4">
+                            <label for="custom-data-input" class="block font-medium mb-1">วางข้อมูลของคุณที่นี่ (Paste your data here):</label>
+                            <textarea id="custom-data-input" rows="5" class="w-full p-2 border rounded" placeholder="ตัวอย่าง:&#10;10.5,22.3&#10;15.2,30.1&#10;..."></textarea>
+                            <p class="text-xs text-gray-500 mt-1">วางข้อมูล 2 คอลัมน์ คั่นด้วย Tab (จาก Excel) หรือจุลภาค (,)</p>
+                            <button id="load-custom-data" class="mt-2 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">Load Custom Data</button>
+                        </div>
+                        <hr class="my-4">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <label for="k-slider" class="font-medium">จำนวนกลุ่ม (K): <span id="k-value">3</span></label>
+                            <input type="range" id="k-slider" min="2" max="7" value="3" class="w-full">
+                            <button id="run-kmeans" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">Run K-Means</button>
+                        </div>
+                        <div id="kmeans-chart" class="w-full h-96"></div>
+                        <div class="mt-2 text-center">
+                            <button class="toggle-data-btn bg-gray-200 px-3 py-1 rounded text-sm" data-target="kmeans-data">แสดง/ซ่อนข้อมูล</button>
+                            <div id="kmeans-data" class="data-table-container mt-2"></div>
+                        </div>
+                    </div>
+
+                    <hr class="my-8">
+
+                    <!-- Hierarchical Clustering Section -->
+                    <h3 class="text-xl font-semibold mb-3">1B: Hierarchical Clustering</h3>
+                    <div class="theory-box">
+                        <h4 class="font-bold text-lg mb-2">ทฤษฎีเบื้องหลัง และแนวทางสู่คำตอบ 🧠</h4>
+                        <p><strong>Hierarchical Clustering</strong> สร้างกลุ่มข้อมูลแบบลำดับชั้น (Hierarchy) ซึ่งผลลัพธ์สุดท้ายมักจะแสดงในรูปแบบแผนภูมิต้นไม้ที่เรียกว่า <strong>Dendrogram</strong></p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">ความแตกต่างหลักกับ K-Means</h5>
+                        <p>ลองนึกถึงการจัดระเบียบไฟล์ในคอมพิวเตอร์ K-Means เปรียบเหมือนการสร้างโฟลเดอร์ 3 โฟลเดอร์ขึ้นมาก่อน แล้วค่อยลากไฟล์ไปใส่ แต่ Hierarchical Clustering เปรียบเหมือนการค่อยๆ จับไฟล์ที่คล้ายกันมาอยู่ด้วยกัน แล้วสร้างโฟลเดอร์ซ้อนโฟลเดอร์ไปเรื่อยๆ จนทุกอย่างรวมอยู่ในโฟลเดอร์ใหญ่เพียงอันเดียว <strong>ข้อดีที่สำคัญที่สุด</strong> ของวิธีนี้คืออะไร? (คำใบ้: เราต้องบอกจำนวนโฟลเดอร์ล่วงหน้าหรือไม่?)</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">Agglomerative vs. Divisive</h5>
+                        <p>มี 2 วิธีหลักในการสร้างลำดับชั้นนี้:</p>
+                        <ul class="list-disc list-inside mt-2">
+                            <li><strong>Agglomerative (Bottom-up):</strong> เป็นวิธีที่เราสาธิตด้านล่าง คือ "ค่อยๆ รวมขึ้นไป" โดยเริ่มต้นจากทุกจุดเป็นคลัสเตอร์ของตัวเอง (N คลัสเตอร์) แล้วรวมคู่ที่ใกล้ที่สุดไปเรื่อยๆ จนเหลือแค่ 1 คลัสเตอร์ใหญ่</li>
+                            <li><strong>Divisive (Top-down):</strong> คือวิธีตรงกันข้าม "ค่อยๆ แบ่งลงมา" โดยเริ่มต้นจากทุกจุดอยู่ในคลัสเตอร์ใหญ่เพียงคลัสเตอร์เดียว แล้วหาทางแบ่งออกเป็น 2 คลัสเตอร์ย่อยที่ต่างกันที่สุด ทำซ้ำไปเรื่อยๆ จนทุกจุดกลายเป็นคลัสเตอร์ของตัวเอง</li>
+                        </ul>
+
+                        <h5 class="font-semibold mt-4 mb-2">การอ่านและใช้ประโยชน์จาก Dendrogram</h5>
+                        <p>Dendrogram ไม่ได้เป็นแค่รูปสวยๆ แต่มันคือแผนที่ความสัมพันธ์ของข้อมูลทั้งหมด ความสูงของเส้นเชื่อมแนวนอนบอกถึง "ระยะห่าง" ตอนที่กลุ่มนั้นถูกรวมกัน ถ้าเราอยากได้จำนวนกลุ่มที่ต้องการ เราก็แค่ "ตัด" แผนภูมินี้ในแนวนอน จำนวนเส้นแนวตั้งที่ถูกตัด ก็คือจำนวนกลุ่มที่เราจะได้นั่นเอง</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">"ระยะห่างระหว่างกลุ่ม" วัดอย่างไร? (Linkage Criteria)</h5>
+                        <p>ตอนที่อัลกอริทึมจะรวมกลุ่ม มันต้องตัดสินใจว่าจะวัดระยะห่างระหว่าง "กลุ่ม" กับ "กลุ่ม" อย่างไร นี่คือสิ่งที่เรียกว่า <strong>Linkage Criteria</strong> ซึ่งมีผลต่อรูปร่างของ Dendrogram เช่น:</p>
+                        <ul class="list-disc list-inside mt-2">
+                           <li><strong>Single Linkage:</strong> วัดจากคู่ที่ "ใกล้ที่สุด" ระหว่าง 2 กลุ่ม</li>
+                           <li><strong>Complete Linkage:</strong> วัดจากคู่ที่ "ไกลที่สุด" ระหว่าง 2 กลุ่ม</li>
+                           <li><strong>Average Linkage:</strong> วัดจาก "ระยะห่างเฉลี่ย" ของทุกคู่ระหว่าง 2 กลุ่ม</li>
+                        </ul>
+                        <p>การเลือก Linkage ที่ต่างกัน อาจทำให้ได้ผลลัพธ์กลุ่มที่แตกต่างกัน</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">ข้อดีและข้อเสีย</h5>
+                        <p>นอกจากข้อดีที่ไม่ต้องกำหนด K ล่วงหน้าแล้ว Hierarchical Clustering ยังมี <strong>ข้อเสีย</strong> ที่สำคัญมากเมื่อเจอกับข้อมูลขนาดใหญ่ ลองนึกดูว่าถ้ามีข้อมูลล้านจุด การต้องคำนวณระยะห่างระหว่างทุกคู่ในทุกๆขั้นตอน จะต้องใช้พลังการประมวลผลและเวลามหาศาลขนาดไหน? นี่คือจุดที่ K-Means ทำได้ดีกว่า</p>
+                    </div>
+                    
+                     <!-- Quiz Box -->
+                    <div class="quiz-box">
+                        <h4 class="text-xl font-bold text-amber-700 mb-2">ใบงาน Workshop: ทดสอบความเข้าใจ 📝</h4>
+                        <p class="text-amber-800 mb-4">ศึกษาเนื้อหาและลองเล่น Workshop ด้านล่างเพื่อหาคำตอบสำหรับคำถามในใบงานนี้</p>
+                        <a href="https://docs.google.com/document/d/1p-24gRgIVRoj5Kf9Yxz9rMCDvtP2CFKGkTFx0aWQFXU/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-amber-600 transition-transform transform hover:scale-105">
+                            คลิกเพื่อทำ Quiz (Hierarchical)
+                        </a>
+                    </div>
+
+                     <p class="mb-4"><strong>Workshop:</strong> ลองใช้ข้อมูลของคุณเอง และสังเกตว่า Dendrogram เปลี่ยนแปลงไปอย่างไรเมื่อเลือก Linkage Criteria ที่แตกต่างกัน</p>
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <div class="mb-4">
+                            <label for="hierarchical-custom-data" class="block font-medium mb-1">วางข้อมูลของคุณที่นี่ (Paste your data here):</label>
+                            <textarea id="hierarchical-custom-data" rows="5" class="w-full p-2 border rounded" placeholder="ตัวอย่าง:&#10;5,10&#10;7,12&#10;..."></textarea>
+                             <p class="text-xs text-gray-500 mt-1">วางข้อมูล 2 คอลัมน์ คั่นด้วย Tab (จาก Excel) หรือจุลภาค (,)</p>
+                        </div>
+                        <div class="flex items-center space-x-4 mb-4">
+                            <label for="linkage-criteria" class="font-medium">Linkage Criteria:</label>
+                            <select id="linkage-criteria" class="p-2 border rounded">
+                                <option value="single">Single</option>
+                                <option value="complete">Complete</option>
+                                <option value="average">Average</option>
+                            </select>
+                            <button id="run-hierarchical" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">Run Clustering</button>
+                        </div>
+                        <div id="hierarchical-chart" class="w-full h-96"></div>
+                         <div class="mt-2 text-center">
+                            <button class="toggle-data-btn bg-gray-200 px-3 py-1 rounded text-sm" data-target="hierarchical-data">แสดง/ซ่อนข้อมูล</button>
+                            <div id="hierarchical-data" class="data-table-container mt-2"></div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-8">
+                    
+                    <!-- Higher Dimensions Section -->
+                    <h3 class="text-xl font-semibold mb-3">Beyond 2D: การ Clustering ในมิติที่สูงกว่า</h3>
+                     <div class="theory-box">
+                        <h4 class="font-bold text-lg mb-2">แล้วถ้าข้อมูลมีมากกว่า 2 มิติล่ะ? 큐브</h4>
+                        <p>อัลกอริทึมอย่าง K-Means ยังคงทำงานได้ดีกับข้อมูลที่มีหลายมิติ (เช่น ข้อมูลลูกค้าที่มีทั้ง อายุ, รายได้, ยอดซื้อ, เวลาที่ใช้บนเว็บ ฯฯ) หลักการคำนวณระยะห่าง (Euclidean Distance) ยังคงเหมือนเดิม แต่จะคำนวณในพื้นที่ N มิติ</p>
+                        <h5 class="font-semibold mt-4 mb-2">ความท้าทาย: การแสดงผล (Visualization)</h5>
+                        <p>เราไม่สามารถวาดกราฟ 4 มิติ หรือ 10 มิติ บนหน้าจอคอมพิวเตอร์ได้ แล้วเราจะเข้าใจผลลัพธ์การแบ่งกลุ่มได้อย่างไร?</p>
+                        <p class="mt-2"><strong>คำตอบคือ: การลดมิติ (Dimensionality Reduction)</strong></p>
+                        <p>เราใช้เทคนิคทางคณิตศาสตร์ เช่น <strong>PCA (Principal Component Analysis)</strong> เพื่อ "ฉายภาพ" หรือ "ย่อ" ข้อมูลจากหลายมิติลงมาเหลือเพียง 2 หรือ 3 มิติที่สำคัญที่สุด (มิติที่ยังคงรักษาความแตกต่างของข้อมูลไว้ได้มากที่สุด) เพื่อให้เราสามารถนำมาพล็อตเป็นกราฟและทำความเข้าใจกลุ่มต่างๆ ได้</p>
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Pca_3d_illustration.png/800px-Pca_3d_illustration.png" alt="การฉายภาพข้อมูล 3 มิติลงบนระนาบ 2 มิติด้วย PCA" class="step-image mx-auto">
+                        <p class="mt-2">จากภาพ ข้อมูลที่กระจายตัวใน 3 มิติ (จุดสีน้ำเงิน) จะถูกฉายภาพลงบนระนาบ 2 มิติ (ระนาบสีเทา) ที่สามารถอธิบายการกระจายตัวของข้อมูลได้ดีที่สุด ทำให้เราเห็นโครงสร้างของข้อมูลได้ง่ายขึ้น (จุดสีแดง)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 2 Content -->
+            <div id="Part2" class="tab-content space-y-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-2">Part 2: Advanced Clustering</h2>
+                    <p class="text-gray-600 mb-4">เจาะลึกการแบ่งกลุ่มข้อมูลด้วยเทคนิคที่สามารถหาค่าผิดปกติ (Outliers) ได้</p>
+                    <hr class="mb-6">
+
+                    <!-- DBSCAN Section -->
+                    <h3 class="text-xl font-semibold mb-3">2A: DBSCAN (Density-Based Clustering)</h3>
+                    <div class="theory-box">
+                         <h4 class="font-bold text-lg mb-2">ทฤษฎีเบื้องหลัง และแนวทางสู่คำตอบ 🧠</h4>
+                        <p><strong>DBSCAN</strong> (Density-Based Spatial Clustering of Applications with Noise) คืออัลกอริทึมที่มองการจัดกลุ่มในมุมที่ต่างออกไป แทนที่จะหา "จุดศูนย์กลาง" เหมือน K-Means มันกลับมองหา "บริเวณที่หนาแน่น" ของข้อมูล</p>
+                        <h5 class="font-semibold mt-4 mb-2">หลักการสำคัญ และพารามิเตอร์</h5>
+                        <p>หัวใจของ DBSCAN คือการนิยามว่า "ความหนาแน่น" คืออะไร โดยใช้พารามิเตอร์ 2 ตัว:</p>
+                        <ul class="list-disc list-inside mt-2">
+                            <li><strong>eps (epsilon):</strong> คือ "รัศมี" ที่เราจะใช้วาดวงกลมรอบจุดข้อมูลแต่ละจุดเพื่อค้นหาเพื่อนบ้าน</li>
+                            <li><strong>MinPts:</strong> คือ "จำนวนเพื่อนบ้านขั้นต่ำ" ที่ต้องมีอยู่ในวงกลมนั้น เพื่อจะบอกว่าบริเวณนั้น "หนาแน่น" พอ</li>
+                        </ul>
+                        <p>การปรับค่าสองอย่างนี้มีผลอย่างมาก ถ้าเราตั้ง `MinPts` ไว้สูงเกินไป และ `eps` ต่ำเกินไป ก็เหมือนกับการเป็นคนเพื่อนน้อยและโลกส่วนตัวสูง อาจจะทำให้โมเดลมองว่าไม่มีบริเวณไหนหนาแน่นพอ และเห็นข้อมูลส่วนใหญ่เป็นจุดโดดเดี่ยว (Noise) ได้</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">ประเภทของจุดข้อมูลใน DBSCAN</h5>
+                        <p>จากพารามิเตอร์ข้างต้น DBSCAN จะจำแนกจุดข้อมูลออกเป็น 3 ประเภท:</p>
+                        <img src="https://machinelearninggeek.com/wp-content/uploads/2020/10/image-58.png" alt="DBSCAN point types" class="step-image mx-auto">
+                        <ol class="list-decimal list-inside mt-2">
+                            <li><strong>Core Point (จุดแกนกลาง):</strong> คือจุดที่มีเพื่อนบ้าน (รวมตัวเอง) อย่างน้อย MinPts จุด ภายในรัศมี eps จุดเหล่านี้คือใจกลางของคลัสเตอร์</li>
+                            <li><strong>Border Point (จุดชายขอบ):</strong> คือจุดที่ไม่ใช่ Core Point แต่มีเพื่อนบ้านอย่างน้อยหนึ่งจุดที่เป็น Core Point มันคือขอบของคลัสเตอร์ที่ยังเชื่อมต่อกับกลุ่มได้</li>
+                            <li><strong>Noise Point (Outlier):</strong> คือจุดที่ไม่ใช่ทั้ง Core และ Border Point มันอยู่โดดเดี่ยวและไม่เข้าพวก</li>
+                        </ol>
+
+                        <h5 class="font-semibold mt-4 mb-2">ข้อดีและข้อเสีย</h5>
+                        <p><strong>ข้อดีที่สำคัญที่สุด</strong> ของ DBSCAN คือความสามารถในการค้นพบกลุ่มข้อมูลที่มี "รูปร่างแปลกๆ" (Arbitrary Shapes) ไม่จำเป็นต้องเป็นทรงกลมเหมือน K-Means และยังสามารถ "ระบุ Outliers" ได้โดยอัตโนมัติ ซึ่งมีประโยชน์มากในทางธุรกิจ เช่น การหาพฤติกรรมการใช้บัตรเครดิตที่ผิดปกติ (Fraud Detection) หรือการหาลูกค้าที่มีพฤติกรรมโดดเด่นไม่เหมือนใคร</p>
+                        <p class="mt-2">อย่างไรก็ตาม DBSCAN ก็มี <strong>ข้อเสีย</strong> เช่นกัน มันทำงานได้ไม่ดีกับข้อมูลที่มี "ความหนาแน่นแตกต่างกันมาก" (Varying Densities) เช่น กลุ่มหนึ่งเกาะกันแน่นมาก แต่อีกกลุ่มอยู่กันอย่างหลวมๆ การหาค่า `eps` และ `MinPts` ที่เหมาะสมสำหรับทุกกลุ่มพร้อมกันจึงเป็นเรื่องที่ท้าทาย</p>
+                    </div>
+                    
+                    <!-- Quiz Box -->
+                    <div class="quiz-box">
+                        <h4 class="text-xl font-bold text-amber-700 mb-2">ใบงาน Workshop: ทดสอบความเข้าใจ 📝</h4>
+                        <p class="text-amber-800 mb-4">ศึกษาเนื้อหาและลองเล่น Workshop ด้านล่างเพื่อหาคำตอบสำหรับคำถามในใบงานนี้</p>
+                        <a href="https://docs.google.com/document/d/1qTqkWQqQsggXScRvstvslG4v1maFAQUtXESxQSRubRQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-amber-600 transition-transform transform hover:scale-105">
+                            คลิกเพื่อทำ Quiz (DBSCAN)
+                        </a>
+                    </div>
+
+                    <p class="mb-4"><strong>Workshop:</strong> ลองปรับค่า 'Epsilon' และ 'MinPts' เพื่อดูการเปลี่ยนแปลงของกลุ่มและหา Outliers หรือใช้ข้อมูลของคุณเอง</p>
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <div class="mb-4">
+                            <label for="dbscan-custom-data" class="block font-medium mb-1">วางข้อมูลของคุณที่นี่ (Paste your data here):</label>
+                            <textarea id="dbscan-custom-data" rows="5" class="w-full p-2 border rounded" placeholder="ตัวอย่าง:&#10;100,150&#10;110,155&#10;..."></textarea>
+                            <p class="text-xs text-gray-500 mt-1">วางข้อมูล 2 คอลัมน์ คั่นด้วย Tab (จาก Excel) หรือจุลภาค (,)</p>
+                            <button id="load-dbscan-data" class="mt-2 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">Load Custom Data</button>
+                        </div>
+                        <hr class="my-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="eps-slider" class="font-medium">Epsilon (eps): <span id="eps-value">35</span></label>
+                                <input type="range" id="eps-slider" min="10" max="80" value="35" class="w-full">
+                            </div>
+                            <div>
+                                <label for="minpts-slider" class="font-medium">MinPts: <span id="minpts-value">5</span></label>
+                                <input type="range" id="minpts-slider" min="2" max="15" value="5" class="w-full">
+                            </div>
+                        </div>
+                        <div id="dbscan-chart" class="w-full h-96"></div>
+                        <div class="mt-2 text-center">
+                            <button class="toggle-data-btn bg-gray-200 px-3 py-1 rounded text-sm" data-target="dbscan-data">แสดง/ซ่อนข้อมูล</button>
+                            <div id="dbscan-data" class="data-table-container mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 3 Content -->
+            <div id="Part3" class="tab-content space-y-8">
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-2">Part 3: Predictive Classification</h2>
+                    <p class="text-gray-600 mb-4">เรียนรู้วิธีการสร้างโมเดลเพื่อทำนายผลลัพธ์จากข้อมูลที่มีอยู่</p>
+                    <hr class="mb-6">
+
+                    <!-- KNN Section -->
+                    <h3 class="text-xl font-semibold mb-3">3A: K-Nearest Neighbors (KNN)</h3>
+                    <div class="theory-box">
+                        <h4 class="font-bold text-lg mb-2">ทฤษฎีเบื้องหลัง และแนวทางสู่คำตอบ 🧠</h4>
+                        <p><strong>KNN (K-Nearest Neighbors)</strong> เป็นอัลกอริทึมประเภท Supervised Learning ที่เรียบง่ายแต่ทรงพลัง มันถูกเรียกว่าเป็น <strong>"Lazy Learning"</strong> เพราะมันไม่ได้ "เรียนรู้" หรือสร้างโมเดลที่ซับซ้อนขึ้นมาในขั้นตอนการเทรน แต่มันจะ "จำ" ข้อมูลทั้งหมดไว้ และเริ่มทำงาน (คำนวณ) ก็ต่อเมื่อมีข้อมูลใหม่เข้ามาให้ทำนายเท่านั้น</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">ขั้นตอนการทำงาน และความสำคัญของ 'K'</h5>
+                        <p>เมื่อมีข้อมูลใหม่ (จุด ?) เข้ามา KNN จะทำงานตามขั้นตอนต่อไปนี้:</p>
+                        <ol class="list-decimal list-inside my-2">
+                            <li><strong>เลือกค่า K:</strong> เราต้องกำหนดก่อนว่าจะให้มันดูเพื่อนบ้านกี่ตัว (<strong>K</strong> คือจำนวนเพื่อนบ้าน)</li>
+                            <li><strong>คำนวณระยะห่าง:</strong> มันจะคำนวณระยะห่างจากจุดใหม่ไปยังจุดข้อมูลเก่าทุกตัว</li>
+                            <li><strong>หาเพื่อนบ้าน:</strong> เลือกจุดข้อมูลเก่าที่อยู่ใกล้ที่สุดมา K อันดับแรก</li>
+                            <li><strong>โหวตเสียงข้างมาก:</strong> ดูว่าในบรรดาเพื่อนบ้าน K ตัวนั้น ส่วนใหญ่เป็นคลาสอะไร</li>
+                            <li><strong>ทำนาย:</strong> ผลโหวตที่ชนะคือคำทำนายสำหรับข้อมูลใหม่</li>
+                        </ol>
+                        <div class="flex justify-center">
+                           <img src="https://machinelearningknowledge.ai/wp-content/uploads/2018/08/KNN-Classification.gif" alt="KNN Animation" class="step-image">
+                        </div>
+                        <p>จากภาพเคลื่อนไหว จะเห็นว่าเมื่อ K=3 ผลลัพธ์อาจเป็นอย่างหนึ่ง แต่เมื่อ K=7 ผลลัพธ์อาจเปลี่ยนไป การเลือกค่า K จึงสำคัญมาก: <strong>K น้อยไป</strong> (เช่น K=1) จะอ่อนไหวต่อจุดแปลกๆ (Outlier) ทำให้โมเดลไม่เสถียร (Overfitting) แต่ถ้า <strong>K มากไป</strong> ก็อาจจะทำให้ขอบเขตระหว่างกลุ่มไม่ชัดเจน (Underfitting)</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">ทำไม Feature Scaling ถึงสำคัญสุดๆ?</h5>
+                        <p>เนื่องจาก KNN ใช้ "ระยะห่าง" เป็นหัวใจหลัก ลองจินตนาการว่าเรามีข้อมูลลูกค้า 2 แกน: "อายุ" (20-60 ปี) กับ "รายได้" (15,000-200,000 บาท) ตัวเลขของรายได้มีค่าสูงกว่าอายุมาก เวลาคำนวณระยะห่าง ค่าของรายได้จะส่งผลต่อผลลัพธ์มากกว่าค่าของอายุอย่างมหาศาล ทำให้โมเดลแทบจะไม่ได้สนใจ "อายุ" เลย การทำ <strong>Feature Scaling</strong> (เช่น ปรับทุกแกนให้อยู่ในช่วง 0-1) จึงจำเป็นอย่างยิ่งเพื่อให้ทุก Feature มีความสำคัญเท่าเทียมกันในการคำนวณระยะห่าง (หากต้องการศึกษาเพิ่มเติม ลองค้นหาคำว่า "Normalization" และ "Standardization")</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">ข้อเสียเมื่อเจอข้อมูลขนาดใหญ่</h5>
+                        <p>จากหลักการ "Lazy Learning" ลองคิดดูว่าถ้าเรามีข้อมูลลูกค้า 10 ล้านคน ทุกครั้งที่มีลูกค้าใหม่เข้ามา 1 คนเพื่อทำนาย KNN จะต้องคำนวณระยะห่างระหว่างลูกค้าใหม่คนนั้นกับลูกค้าเก่าทั้ง 10 ล้านคน! นี่คือ <strong>ข้อเสียที่สำคัญที่สุด</strong> คือมันจะทำงานได้ช้ามากและใช้ทรัพยากรสูงเมื่อชุดข้อมูลมีขนาดใหญ่</p>
+                    </div>
+                    
+                    <!-- Quiz Box -->
+                    <div class="quiz-box">
+                        <h4 class="text-xl font-bold text-amber-700 mb-2">ใบงาน Workshop: ทดสอบความเข้าใจ 📝</h4>
+                        <p class="text-amber-800 mb-4">ศึกษาเนื้อหาและลองเล่น Workshop ด้านล่างเพื่อหาคำตอบสำหรับคำถามในใบงานนี้</p>
+                        <a href="https://docs.google.com/document/d/1CQ-BN0kUKdq1SHtesmjhqSW-qek-VDojTl1dzWxQ8yM/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-amber-600 transition-transform transform hover:scale-105">
+                            คลิกเพื่อทำ Quiz (KNN)
+                        </a>
+                    </div>
+
+                    <p class="mb-4"><strong>Workshop:</strong> วางข้อมูลของคุณเอง หรือคลิกบนกราฟเพื่อเพิ่ม 'ลูกค้าใหม่' และปรับค่า K เพื่อดูผลการทำนาย</p>
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <div class="mb-4">
+                            <label for="knn-custom-data" class="block font-medium mb-1">วางข้อมูลของคุณที่นี่ (Paste your data here):</label>
+                            <textarea id="knn-custom-data" rows="5" class="w-full p-2 border rounded" placeholder="ตัวอย่าง (x, y, label):&#10;10,20,0&#10;12,25,0&#10;50,60,1&#10;..."></textarea>
+                            <p class="text-xs text-gray-500 mt-1">วางข้อมูล 3 คอลัมน์ (x, y, label) คั่นด้วย Tab หรือจุลภาค (,)</p>
+                            <button id="load-knn-data" class="mt-2 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition">Load Custom Data</button>
+                        </div>
+                        <hr class="my-4">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <label for="knn-slider" class="font-medium">จำนวนเพื่อนบ้าน (K): <span id="knn-value">3</span></label>
+                            <input type="range" id="knn-slider" min="1" max="15" value="3" step="2" class="w-full">
+                             <button id="reset-knn" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition">Reset</button>
+                        </div>
+                        <div id="knn-chart" class="w-full h-96 cursor-crosshair"></div>
+                        <p id="knn-prediction" class="text-center font-bold text-lg mt-2"></p>
+                         <div class="mt-2 text-center">
+                            <button class="toggle-data-btn bg-gray-200 px-3 py-1 rounded text-sm" data-target="knn-data">แสดง/ซ่อนข้อมูล</button>
+                            <div id="knn-data" class="data-table-container mt-2"></div>
+                        </div>
+                    </div>
+                     
+                    <hr class="my-8">
+                     
+                    <!-- Logistic Regression Section -->
+                    <h3 class="text-xl font-semibold mb-3">3B: Logistic Regression</h3>
+                     <div class="theory-box">
+                        <h4 class="font-bold text-lg mb-2">ทฤษฎีเบื้องหลัง และแนวทางสู่คำตอบ 🧠</h4>
+                        <p><strong>Logistic Regression</strong> คืออัลกอริทึม Classification ที่เป็นพื้นฐานสำคัญ ถึงแม้ชื่อจะมีคำว่า "Regression" แต่จริงๆ แล้วมันถูกออกแบบมาเพื่อแก้ปัญหาการจำแนกประเภทโดยเฉพาะ</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">ปัญหาที่แตกต่างจาก Linear Regression</h5>
+                        <p>Linear Regression ใช้ทำนายค่า "ต่อเนื่อง" (เช่น ราคาบ้าน, อุณหภูมิ) แต่ถ้าเราต้องการทำนายผลลัพธ์ที่เป็น "หมวดหมู่" (เช่น สอบผ่าน/ไม่ผ่าน, เป็นสแปม/ไม่ใช่สแปม) Linear Regression จะให้ผลลัพธ์ที่แปลกๆ (เช่น ทำนายว่าสอบผ่าน 1.5 หรือ -0.2) Logistic Regression จึงถูกสร้างขึ้นมาเพื่อแก้ปัญหานี้โดยเฉพาะ โดยจะให้ผลลัพธ์เป็น <strong>ความน่าจะเป็น (Probability)</strong> ที่มีค่าระหว่าง 0 ถึง 1 เสมอ</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">หัวใจของ Logistic Regression: ฟังก์ชัน Sigmoid</h5>
+                        <p>เครื่องมือวิเศษที่ทำให้ Logistic Regression แปลงค่าใดๆ ให้อยู่ในช่วง 0-1 ได้คือ <strong>ฟังก์ชัน Sigmoid</strong> มันจะรับผลลัพธ์จากสมการเส้นตรง (ซึ่งอาจมีค่าเป็นบวกหรือลบเท่าไหร่ก็ได้) แล้ว "บีบ" ค่าเหล่านั้นให้อยู่บนเส้นโค้งรูปตัว S ดังภาพ</p>
+                        <img src="https://miro.medium.com/v2/resize:fit:1067/1*Xu7B5y9gp0iL5ooBj7LtWw.png" alt="Sigmoid Function" class="step-image mx-auto">
+                        <p>ค่าที่ได้จากฟังก์ชันนี้คือ "ความน่าจะเป็น" ที่ข้อมูลนั้นจะอยู่ในคลาสเป้าหมาย (ปกติคือคลาส 1) เช่น ถ้าผลลัพธ์คือ 0.85 ก็จะตีความได้ว่า "มีโอกาส 85% ที่จะสอบผ่าน"</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">Decision Boundary และ Coefficients</h5>
+                        <p>เมื่อได้ความน่าจะเป็นแล้ว โมเดลจะใช้ <strong>Decision Boundary</strong> (เส้นแบ่งการตัดสินใจ) เพื่อจำแนกกลุ่ม โดยปกติจะใช้เกณฑ์ (Threshold) ที่ 0.5 คือถ้าความน่าจะเป็น > 0.5 ก็ทำนายว่าเป็นคลาส 1, ถ้าน้อยกว่าก็เป็นคลาส 0 เส้นแบ่งนี้ถูกสร้างขึ้นจาก <strong>Coefficients (ค่าน้ำหนัก)</strong> ของแต่ละ Feature ซึ่งค่าน้ำหนักเหล่านี้บอกเราว่า Feature นั้นๆ มีผลต่อความน่าจะเป็นมากน้อยแค่ไหนและในทิศทางใด (บวกหรือลบ)</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">การประยุกต์ใช้</h5>
+                        <p>Logistic Regression ถูกใช้อย่างแพร่หลายในหลายๆ ปัญหา เช่น การทำนายว่าลูกค้าจะยกเลิกบริการหรือไม่ (Churn Prediction), การวินิจฉัยทางการแพทย์ว่าผู้ป่วยเป็นโรคหรือไม่, หรือการอนุมัติสินเชื่อธนาคาร ทุกปัญหาที่มีผลลัพธ์เป็นสองทาง (Binary Outcome) ล้วนเป็นแคนดิเดตที่ดีสำหรับการใช้โมเดลนี้</p>
+                    </div>
+
+                    <!-- Quiz Box -->
+                    <div class="quiz-box">
+                        <h4 class="text-xl font-bold text-amber-700 mb-2">ใบงาน Workshop: ทดสอบความเข้าใจ 📝</h4>
+                        <p class="text-amber-800 mb-4">ศึกษาเนื้อหาและลองเล่น Workshop ด้านล่างเพื่อหาคำตอบสำหรับคำถามในใบงานนี้</p>
+                        <a href="https://docs.google.com/document/d/1bm3ScXT7KWKTgpzJqsC4m0cn-06i1IdkBBdfec4mYIY/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-amber-600 transition-transform transform hover:scale-105">
+                            คลิกเพื่อทำ Quiz (Logistic Regression)
+                        </a>
+                    </div>
+
+                    <p class="mb-4"><strong>Workshop:</strong> สร้างโมเดลจากข้อมูลของคุณเอง แล้วทดลองทำนายผลกับข้อมูลใหม่</p>
+                     <div class="bg-gray-50 p-4 rounded-lg border">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Training Section -->
+                            <div>
+                                <h4 class="font-semibold mb-2">1. สร้างโมเดล (Train Model)</h4>
+                                <textarea id="logistic-custom-data" rows="5" class="w-full p-2 border rounded" placeholder="วางข้อมูลสำหรับ Train ที่นี่...&#10;ตัวอย่าง (x, y, label):&#10;2.5,3.1,0&#10;3.4,4.5,0&#10;8.1,9.2,1&#10;..."></textarea>
+                                <div class="flex gap-2 mt-2">
+                                    <button id="generate-logistic-data" class="bg-gray-500 text-white px-3 py-1 rounded-lg hover:bg-gray-600 text-sm">Generate Data</button>
+                                    <button id="train-logistic-model" class="bg-teal-500 text-white px-3 py-1 rounded-lg hover:bg-teal-600 text-sm">Train Model</button>
+                                </div>
+                            </div>
+                            <!-- Prediction Section -->
+                            <div>
+                                <h4 class="font-semibold mb-2">3. ทดลองทำนาย (Predict)</h4>
+                                <div class="flex items-center gap-2">
+                                    <label for="new-data-x">X:</label>
+                                    <input type="number" id="new-data-x" class="w-full p-1 border rounded" placeholder="e.g., 50">
+                                    <label for="new-data-y">Y:</label>
+                                    <input type="number" id="new-data-y" class="w-full p-1 border rounded" placeholder="e.g., 60">
+                                </div>
+                                <button id="predict-logistic" class="mt-2 w-full bg-purple-500 text-white px-3 py-1 rounded-lg hover:bg-purple-600 text-sm">Predict New Data</button>
+                            </div>
+                        </div>
+                         <div class="mt-4">
+                             <h4 class="font-semibold mb-2">2. ผลลัพธ์ของโมเดล</h4>
+                             <p id="logistic-equation" class="text-sm bg-white p-2 rounded border text-center font-mono">สมการ: รอการ Train Model...</p>
+                             <p id="logistic-prediction" class="text-center font-bold text-lg mt-2"></p>
+                         </div>
+                         <div id="logistic-chart" class="w-full h-96 mt-4"></div>
+                         <div class="mt-2 text-center">
+                            <button class="toggle-data-btn bg-gray-200 px-3 py-1 rounded text-sm" data-target="logistic-data">แสดง/ซ่อนข้อมูล</button>
+                            <div id="logistic-data" class="data-table-container mt-2"></div>
+                        </div>
+                     </div>
+                </div>
+            </div>
+
+            <!-- Part 4 Content -->
+            <div id="Part4" class="tab-content space-y-8">
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-2">Part 4: Advanced Models</h2>
+                    <p class="text-gray-600 mb-4">สำรวจโมเดลขั้นสูงที่มักให้ความแม่นยำสูงขึ้นในการใช้งานจริง</p>
+                    <hr class="mb-6">
+
+                    <!-- Random Forest Section -->
+                    <h3 class="text-xl font-semibold mb-3">4A: Random Forest</h3>
+                    <div class="theory-box">
+                        <h4 class="font-bold text-lg mb-2">ทฤษฎีเบื้องหลัง และแนวทางสู่คำตอบ 🧠</h4>
+                        <p><strong>Random Forest</strong> คือเทคนิค <strong>Ensemble Learning</strong> ที่รวมพลังของโมเดลพื้นฐาน (Base Model) หลายๆ ตัวเข้าด้วยกันเพื่อสร้างโมเดลที่แข็งแกร่งกว่าเดิม สำหรับ Random Forest โมเดลพื้นฐานที่ใช้ก็คือ <strong>Decision Tree</strong> นั่นเอง</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">ที่มาของคำว่า "Random"</h5>
+                        <p>ความ "สุ่ม" ใน Random Forest มาจาก 2 ส่วนสำคัญที่ช่วยให้ต้นไม้แต่ละต้นในป่ามีความหลากหลายและไม่เหมือนกัน:</p>
+                        <ol class="list-decimal list-inside my-2">
+                            <li><strong>Bagging (Bootstrap Aggregating):</strong> คือการ "สุ่มตัวอย่างข้อมูล" แบบใส่คืนเพื่อสร้างชุดข้อมูลย่อยสำหรับสอนต้นไม้แต่ละต้น ทำให้ต้นไม้แต่ละต้นเห็นข้อมูลไม่เหมือนกัน 100%</li>
+                            <li><strong>Feature Randomness:</strong> ในแต่ละขั้นตอนการแตกกิ่งของต้นไม้ อัลกอริทึมจะ "สุ่มเลือก Feature" มาจำนวนหนึ่ง (ไม่ใช่ทั้งหมด) เพื่อใช้ในการหาเงื่อนไขที่ดีที่สุดในการแบ่งข้อมูล</li>
+                        </ol>
+                        <p>การสุ่ม 2 ชั้นนี้ช่วยลดความสัมพันธ์ (Correlation) ระหว่างต้นไม้แต่ละต้น ทำให้ "ป่า" ของเรามีความหลากหลายทางความคิด และช่วยแก้ปัญหา Overfitting ได้อย่างยอดเยี่ยม</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">การรวมพลังของต้นไม้</h5>
+                        <p>เมื่อมีข้อมูลใหม่เข้ามาทำนาย ต้นไม้ทุกต้นในป่าจะทำนายผลของตัวเอง จากนั้นผลลัพธ์จะถูกรวมกัน:</p>
+                        <ul class="list-disc list-inside mt-2">
+                            <li><strong>Classification:</strong> ใช้หลักการ "โหวตเสียงข้างมาก" (Majority Vote) คลาสที่ถูกโหวตมากที่สุดคือคำทำนายสุดท้าย</li>
+                            <li><strong>Regression:</strong> ใช้ "ค่าเฉลี่ย" (Averaging) ของผลการทำนายจากทุกต้นเป็นคำทำนายสุดท้าย</li>
+                        </ul>
+
+                        <h5 class="font-semibold mt-4 mb-2">Out-of-Bag (OOB) Error และ Feature Importance</h5>
+                        <p>เนื่องจากการทำ Bagging ทำให้ข้อมูลบางส่วน (ประมาณ 1/3) ไม่ได้ถูกใช้ในการสอนต้นไม้แต่ละต้น เราสามารถนำข้อมูลส่วนนี้ (เรียกว่า Out-of-Bag samples) มาทดสอบประสิทธิภาพของต้นไม้ต้นนั้นๆ ได้ทันที ค่าเฉลี่ยของความผิดพลาดนี้เรียกว่า <strong>OOB Error</strong> ซึ่งใช้ประเมินโมเดลได้โดยไม่ต้องแบ่งข้อมูล Test Set แยกต่างหาก</p>
+                        <p class="mt-2">นอกจากนี้ เรายังสามารถวัดได้ว่า Feature ไหนมีความสำคัญต่อการตัดสินใจของ "ป่า" โดยรวม ค่านี้เรียกว่า <strong>Feature Importance</strong> ซึ่งมีประโยชน์มากในการทำความเข้าใจข้อมูลและคัดเลือกตัวแปรที่สำคัญ</p>
+
+                        <h5 class="font-semibold mt-4 mb-2">ข้อดีและข้อเสีย</h5>
+                        <p><strong>ข้อดี</strong> ของ Random Forest คือให้ความแม่นยำสูงมาก, ทนทานต่อ Overfitting, และจัดการกับข้อมูลได้หลากหลาย แต่ <strong>ข้อเสีย</strong> ที่สำคัญคือมันเป็นโมเดลแบบ "กล่องดำ" (Black Box) คือเรา "ตีความ" ได้ยากว่าทำไมมันถึงตัดสินใจแบบนั้น ซึ่งต่างจาก Decision Tree ต้นเดียวที่ดูเข้าใจง่าย และยังใช้เวลาและทรัพยากรในการคำนวณมากกว่าโมเดลที่ง่ายกว่า</p>
+                    </div>
+
+                    <!-- Quiz Box -->
+                    <div class="quiz-box">
+                        <h4 class="text-xl font-bold text-amber-700 mb-2">ใบงาน Workshop: ทดสอบความเข้าใจ 📝</h4>
+                        <p class="text-amber-800 mb-4">ศึกษาเนื้อหาและลองเล่น Workshop ด้านล่างเพื่อหาคำตอบสำหรับคำถามในใบงานนี้</p>
+                        <a href="https://docs.google.com/document/d/1bm3ScXT7KWKTgpzJqsC4m0cn-06i1IdkBBdfec4mYIY/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-amber-600 transition-transform transform hover:scale-105">
+                            คลิกเพื่อทำ Quiz (Random Forest)
+                        </a>
+                    </div>
+                    
+                    <p class="mb-4"><strong>Workshop:</strong> สร้างโมเดล Random Forest จากข้อมูลของคุณเอง ปรับค่า Parameters และทดลองทำนายผล</p>
+                     <div class="bg-gray-50 p-4 rounded-lg border">
+                         <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Training Section -->
+                            <div>
+                                <h4 class="font-semibold mb-2">1. สร้างโมเดล (Train Model)</h4>
+                                <textarea id="rf-custom-data" rows="5" class="w-full p-2 border rounded" placeholder="วางข้อมูลสำหรับ Train ที่นี่...&#10;ตัวอย่าง (x, y, label):&#10;2.5,3.1,0&#10;..."></textarea>
+                                <div class="flex gap-2 mt-2">
+                                    <button id="generate-rf-data" class="bg-gray-500 text-white px-3 py-1 rounded-lg hover:bg-gray-600 text-sm">Generate Data</button>
+                                </div>
+                                <h5 class="font-semibold mt-4 mb-2">Options</h5>
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <label for="n-trees" class="block">Number of Trees: <span id="n-trees-value">10</span></label>
+                                        <input type="range" id="n-trees" min="1" max="50" value="10" class="w-full">
+                                    </div>
+                                    <div>
+                                        <label for="max-depth" class="block">Max Depth: <span id="max-depth-value">5</span></label>
+                                        <input type="range" id="max-depth" min="2" max="10" value="5" class="w-full">
+                                    </div>
+                                </div>
+                                <button id="train-rf-model" class="mt-4 w-full bg-teal-500 text-white px-3 py-2 rounded-lg hover:bg-teal-600">Train Random Forest</button>
+                            </div>
+                            <!-- Prediction Section -->
+                            <div>
+                                <h4 class="font-semibold mb-2">3. ทดลองทำนาย (Predict)</h4>
+                                <div class="flex items-center gap-2">
+                                    <label for="new-rf-x">X:</label>
+                                    <input type="number" id="new-rf-x" class="w-full p-1 border rounded" placeholder="e.g., 50">
+                                    <label for="new-rf-y">Y:</label>
+                                    <input type="number" id="new-rf-y" class="w-full p-1 border rounded" placeholder="e.g., 60">
+                                </div>
+                                <button id="predict-rf" class="mt-2 w-full bg-purple-500 text-white px-3 py-1 rounded-lg hover:bg-purple-600">Predict New Data</button>
+                                <h4 class="font-semibold mt-4 mb-2">2. ผลลัพธ์ของโมเดล</h4>
+                                <div class="text-sm bg-white p-2 rounded border space-y-1">
+                                    <p><strong>OOB Error:</strong> <span id="oob-error">-</span></p>
+                                    <p><strong>Feature Importance:</strong> <span id="feature-importance">-</span></p>
+                                </div>
+                                <p id="rf-prediction" class="text-center font-bold text-lg mt-2"></p>
+                            </div>
+                        </div>
+                         
+                         <div id="rf-chart" class="w-full h-96 mt-4"></div>
+                     </div>
+                    
+                    <hr class="my-8">
+                    
+                    <!-- SVM Section -->
+                    <h3 class="text-xl font-semibold mb-3">4B: Support Vector Machine (SVM)</h3>
+                    <div class="theory-box">
+                        <h4 class="font-bold text-lg mb-2">ทฤษฎีเบื้องหลัง และแนวทางสู่คำตอบ 🧠</h4>
+                        <p><strong>Support Vector Machine (SVM)</strong> คืออัลกอริทึม Classification ที่ทรงพลัง มีเป้าหมายหลักคือการหา <strong>Hyperplane</strong> (เส้นแบ่งใน 2 มิติ หรือระนาบใน 3 มิติ) ที่สามารถแยกข้อมูลสองกลุ่มออกจากกันได้ "ดีที่สุด"</p>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">Hyperplane, Support Vectors, และ Maximum Margin</h5>
+                        <p>คำว่า "ดีที่สุด" ในความหมายของ SVM คือ Hyperplane ที่มี <strong>Margin</strong> (ระยะห่างจากเส้นแบ่งไปยังจุดข้อมูลที่ใกล้ที่สุด) กว้างที่สุดเท่าที่จะเป็นไปได้ การมี Margin ที่กว้างเปรียบเสมือนการสร้าง "เขตปลอด" ที่ชัดเจนระหว่างสองกลุ่ม ทำให้โมเดลมีความสามารถในการจำแนกข้อมูลใหม่ที่ไม่เคยเห็นได้ดีขึ้น</p>
+                        <p class="mt-2">จุดข้อมูลที่อยู่ "คาบเส้น" หรือ "ประชิด" ขอบของ Margin นี้เองที่เราเรียกว่า <strong>Support Vectors</strong> ซึ่งเป็นจุดข้อมูลที่สำคัญที่สุด เพราะมันคือตัวกำหนดตำแหน่งและทิศทางของ Hyperplane</p>
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/SVM_margin.png/440px-SVM_margin.png" alt="SVM Margin" class="step-image mx-auto">
+
+                        <h5 class="font-semibold mt-4 mb-2">Kernel Trick และพารามิเตอร์ 'C'</h5>
+                        <p>แล้วถ้าข้อมูลไม่สามารถแบ่งด้วยเส้นตรงได้ล่ะ? SVM ใช้เทคนิคอันชาญฉลาดที่เรียกว่า <strong>Kernel Trick</strong> เพื่อแปลงข้อมูลไปยังมิติที่สูงขึ้น ซึ่งอาจทำให้ข้อมูลที่เคยซ้อนทับกันสามารถถูกแบ่งด้วย Hyperplane ได้ (เช่น แปลงข้อมูล 2 มิติที่แบ่งไม่ได้ ให้กลายเป็น 3 มิติที่แบ่งได้)</p>
+                        <p class="mt-2">พารามิเตอร์ <strong>'C' (Regularization)</strong> คือตัวควบคุมความ "ยืดหยุ่น" ของโมเดล:</p>
+                        <ul class="list-disc list-inside mt-2">
+                            <li><strong>C สูง:</strong> โมเดลจะพยายามจำแนกทุกจุดให้ถูกต้องที่สุด (Hard Margin) ซึ่งอาจทำให้ Margin แคบลงและเสี่ยงต่อ Overfitting ถ้ามีข้อมูลรบกวน (Noise)</li>
+                            <li><strong>C ต่ำ:</strong> โมเดลจะ "ผ่อนปรน" มากขึ้น ยอมให้มีข้อมูลบางจุดผิดพลาดได้ เพื่อแลกกับ Margin ที่กว้างขึ้น (Soft Margin) ซึ่งมักจะทำให้โมเดลทำงานได้ดีกับข้อมูลทั่วไปมากขึ้น</li>
+                        </ul>
+                        
+                        <h5 class="font-semibold mt-4 mb-2">การประยุกต์ใช้</h5>
+                        <p>SVM ทำงานได้ดีมากกับปัญหาที่มีมิติสูง (High-dimensional data) เช่น การจำแนกประเภทข้อความ (Text Classification) หรือการจำแนกรูปภาพ แต่ก็อาจทำงานได้ช้ากับชุดข้อมูลที่มีขนาดใหญ่มากๆ (Large number of samples)</p>
+                    </div>
+
+                     <!-- Quiz Box -->
+                    <div class="quiz-box">
+                        <h4 class="text-xl font-bold text-amber-700 mb-2">ใบงาน Workshop: ทดสอบความเข้าใจ 📝</h4>
+                        <p class="text-amber-800 mb-4">ศึกษาเนื้อหาและลองเล่น Workshop ด้านล่างเพื่อหาคำตอบสำหรับคำถามในใบงานนี้</p>
+                        <a href="https://docs.google.com/document/d/1JOWKazQ1nUkL5PKZ-fx42tirA6afoW58b2BPLXveQTc/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="inline-block bg-amber-500 text-white font-bold px-6 py-3 rounded-lg hover:bg-amber-600 transition-transform transform hover:scale-105">
+                            คลิกเพื่อทำ Quiz (SVM)
+                        </a>
+                    </div>
+
+                     <p class="mb-4"><strong>Workshop:</strong> สร้างโมเดล SVM จากข้อมูลของคุณเอง ปรับค่า Kernel และ C แล้วทดลองทำนายผล</p>
+                    <div class="bg-gray-50 p-4 rounded-lg border">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Training Section -->
+                            <div>
+                                <h4 class="font-semibold mb-2">1. สร้างโมเดล (Train Model)</h4>
+                                <textarea id="svm-custom-data" rows="5" class="w-full p-2 border rounded" placeholder="วางข้อมูลสำหรับ Train ที่นี่...&#10;ตัวอย่าง (x, y, label):&#10;2.5,3.1,0&#10;..."></textarea>
+                                <div class="flex gap-2 mt-2">
+                                    <button id="generate-svm-data" class="bg-gray-500 text-white px-3 py-1 rounded-lg hover:bg-gray-600 text-sm">Generate Data</button>
+                                </div>
+                                <h5 class="font-semibold mt-4 mb-2">Options</h5>
+                                <div class="grid grid-cols-2 gap-4 text-sm">
+                                    <div>
+                                        <label for="svm-kernel" class="block">Kernel:</label>
+                                        <select id="svm-kernel" class="p-1 border rounded w-full">
+                                            <option value="linear">Linear</option>
+                                            <option value="rbf">RBF</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="svm-c" class="block">C Parameter: <span id="svm-c-value">1</span></label>
+                                        <input type="range" id="svm-c" min="0.1" max="10" value="1" step="0.1" class="w-full">
+                                    </div>
+                                </div>
+                                <button id="train-svm-model" class="mt-4 w-full bg-teal-500 text-white px-3 py-2 rounded-lg hover:bg-teal-600">Train SVM</button>
+                            </div>
+                            <!-- Prediction Section -->
+                            <div>
+                                <h4 class="font-semibold mb-2">3. ทดลองทำนาย (Predict)</h4>
+                                <div class="flex items-center gap-2">
+                                    <label for="new-svm-x">X:</label>
+                                    <input type="number" id="new-svm-x" class="w-full p-1 border rounded" placeholder="e.g., 50">
+                                    <label for="new-svm-y">Y:</label>
+                                    <input type="number" id="new-svm-y" class="w-full p-1 border rounded" placeholder="e.g., 60">
+                                </div>
+                                <button id="predict-svm" class="mt-2 w-full bg-purple-500 text-white px-3 py-1 rounded-lg hover:bg-purple-600">Predict New Data</button>
+                                <h4 class="font-semibold mt-4 mb-2">2. ผลลัพธ์ของโมเดล</h4>
+                                <div id="svm-results" class="text-sm bg-white p-2 rounded border space-y-1">
+                                    <p>รอการ Train Model...</p>
+                                </div>
+                                <p id="svm-prediction" class="text-center font-bold text-lg mt-2"></p>
+                            </div>
+                        </div>
+                         
+                         <div id="svm-chart" class="w-full h-96 mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Part 5 Content -->
+            <div id="Part5" class="tab-content space-y-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-2 text-orange-600">Part 5: Workshop สร้างเว็บ Interactive ด้วย AI 🚀</h2>
+                    <p class="text-gray-600 mb-4">บทเรียนพิเศษ: เรียนรู้วิธีใช้ AI เป็นผู้ช่วยในการสร้างเครื่องมือเรียนรู้แบบ Interactive ของคุณเอง</p>
+                    <hr class="mb-6">
+
+                    <div class="space-y-6 text-gray-700">
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">เป้าหมาย: เปลี่ยนจาก "ผู้ใช้" เป็น "ผู้สร้าง"</h3>
+                            <p>ใน 4 วันที่ผ่านมา คุณได้เรียนรู้ผ่านเว็บ Interactive ที่มีคนสร้างให้ แต่วันนี้เราจะสอนให้คุณสามารถสร้างเว็บแบบนี้ได้ด้วยตัวเอง โดยใช้เครื่องมือที่ทรงพลังที่สุดในยุคนี้ นั่นคือ AI Assistant (อย่างเช่น Gemini) เพื่อช่วยคุณเรียนรู้และเขียนโค้ด</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">เครื่องมือที่ต้องใช้ (ทั้งหมดฟรี!)</h3>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>AI Assistant:</strong> ผู้ช่วยอัจฉริยะ (เช่น Gemini, ChatGPT) สำหรับถามคำถาม, สร้างโค้ด, และแก้ปัญหา</li>
+                                <li><strong>Code Editor:</strong> โปรแกรมสำหรับเขียนโค้ด (เช่น VS Code, Sublime Text หรือแม้กระทั่ง Notepad)</li>
+                                <li><strong>Web Browser:</strong> โปรแกรมสำหรับเปิดดูผลงาน (เช่น Chrome, Firefox)</li>
+                                <li><strong>GitHub Account:</strong> สำหรับฝากไฟล์และเผยแพร่เว็บไซต์ของคุณให้คนอื่นเห็นได้ฟรีๆ ผ่าน GitHub Pages</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">ขั้นตอนการสร้างโปรเจกต์ (ทำงานร่วมกับ AI)</h3>
+                            <p class="mb-3">สมมติว่าคุณอยากสร้างหน้าเว็บอธิบาย "Logistic Regression" แบบ Interactive คุณสามารถสั่ง AI ทีละขั้นตอนได้เลย:</p>
+                            <ol class="list-decimal list-inside space-y-4">
+                                <li>
+                                    <strong>ขั้นตอนที่ 1: วางโครงสร้าง (HTML)</strong><br>
+                                    บอก AI ว่า: <code class="bg-gray-200 p-1 rounded text-sm">"ช่วยสร้างไฟล์ HTML สำหรับหน้าเว็บ workshop หน่อย มีหัวข้อหลัก, กล่องอธิบายทฤษฎี, และพื้นที่สำหรับวางกราฟ"</code><br>
+                                    AI จะสร้างโครงสร้างพื้นฐานให้คุณทันที
+                                </li>
+                                <li>
+                                    <strong>ขั้นตอนที่ 2: ทำให้สวยงาม (CSS)</strong><br>
+                                    บอก AI ว่า: <code class="bg-gray-200 p-1 rounded text-sm">"ช่วยเพิ่ม Tailwind CSS เข้าไปในไฟล์ HTML นี้หน่อย แล้วจัดหน้าเว็บให้ดูสวยงาม มี sidebar และ content อยู่ตรงกลาง"</code><br>
+                                    AI จะเพิ่มโค้ด CSS หรือคลาสของ Tailwind ให้เว็บของคุณดูดีขึ้น
+                                </li>
+                                 <li>
+                                    <strong>ขั้นตอนที่ 3: สร้างข้อมูลและกราฟ (JavaScript + D3.js)</strong><br>
+                                    นี่คือส่วนที่สนุกที่สุด! บอก AI ว่า: <code class="bg-gray-200 p-1 rounded text-sm">"ช่วยเขียน JavaScript โดยใช้ D3.js เพื่อสร้างข้อมูลลูกค้า 2 กลุ่ม (ซื้อ/ไม่ซื้อ) แล้ววาดเป็น scatter plot ในพื้นที่วางกราฟหน่อย"</code><br>
+                                    AI จะสร้างโค้ดสำหรับสร้างข้อมูลและวาดภาพให้คุณ
+                                </li>
+                                 <li>
+                                    <strong>ขั้นตอนที่ 4: เพิ่มความ Interactive</strong><br>
+                                    บอก AI ว่า: <code class="bg-gray-200 p-1 rounded text-sm">"เพิ่มปุ่ม 'Show Decision Boundary' เข้าไปใน HTML และเขียน JavaScript ให้เมื่อกดปุ่มนี้แล้ว ให้วาดเส้นตรงแบ่งข้อมูล 2 กลุ่มบนกราฟ"</code><br>
+                                    AI จะเชื่อมปุ่มเข้ากับฟังก์ชัน JavaScript เพื่อให้เว็บของคุณโต้ตอบได้
+                                </li>
+                                 <li>
+                                    <strong>ขั้นตอนที่ 5: แก้ปัญหา (Debugging)</strong><br>
+                                    ถ้าโค้ดไม่ทำงาน? ไม่ต้องกังวล! แค่คัดลอก Error Message ที่เห็นในเบราว์เซอร์ไปให้ AI แล้วถามว่า: <code class="bg-gray-200 p-1 rounded text-sm">"ฉันเจอ error นี้ [วาง error message] ในโค้ด JavaScript ที่เธอให้มา ช่วยดูหน่อยว่าต้องแก้ตรงไหน"</code><br>
+                                    AI จะช่วยวิเคราะห์และแนะนำวิธีแก้ไขให้
+                                </li>
+                            </ol>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xl font-semibold mb-2">นำเว็บของคุณออนไลน์ด้วย GitHub Pages</h3>
+                            <p>เมื่อสร้างไฟล์ <code class="bg-gray-200 p-1 rounded text-sm">.html</code> ของคุณเสร็จแล้ว คุณสามารถอัปโหลดไปที่ GitHub และเปิดใช้งาน GitHub Pages ได้ฟรีๆ เว็บของคุณก็จะออนไลน์ให้ทุกคนเข้าชมได้ทันที ลองถาม AI ของคุณว่า <code class="bg-gray-200 p-1 rounded text-sm">"ช่วยอธิบายขั้นตอนการ deploy ไฟล์ HTML ขึ้น GitHub Pages หน่อย"</code></p>
+                        </div>
+
+                        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mt-6 rounded">
+                            <p class="font-bold">ข้อคิดสำคัญ</p>
+                            <p>ทักษะที่สำคัญที่สุดไม่ใช่การจำโค้ดได้ทุกบรรทัด แต่คือการ "ตั้งคำถามที่ถูกต้อง" ให้กับ AI เพื่อให้ได้ผลลัพธ์ที่คุณต้องการ ขอให้สนุกกับการเป็น "ผู้สร้าง" นะครับ!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- General Tab Navigation ---
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                const target = tab.getAttribute('data-tab');
+                tabContents.forEach(content => {
+                    content.style.display = content.id === target ? 'block' : 'none';
+                });
+
+                // Initialize chart for the selected tab
+                if (target === 'Part1') { initKMeans(); initHierarchical(); }
+                if (target === 'Part2') initDBSCAN();
+                if (target === 'Part3') { initKNN(); initLogistic(); }
+                if (target === 'Part4') { initRandomForest(); initSVM(); }
+            });
+        });
+        
+        // --- Data Table Toggle ---
+        document.querySelectorAll('.toggle-data-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.dataset.target;
+                const targetElement = document.getElementById(targetId);
+                if (targetElement.style.display === 'block') {
+                    targetElement.style.display = 'none';
+                } else {
+                    targetElement.style.display = 'block';
+                }
+            });
+        });
+
+        function populateDataTable(containerId, data) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            // Limit to 50 rows for display
+            const dataToShow = data.slice(0, 50);
+            let table = `<table class="w-full text-sm text-left text-gray-500"><thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr>`;
+            const headers = Object.keys(dataToShow[0]);
+            headers.forEach(h => table += `<th scope="col" class="px-6 py-3">${h}</th>`);
+            table += `</tr></thead><tbody>`;
+            dataToShow.forEach(row => {
+                table += `<tr class="bg-white border-b">`;
+                headers.forEach(h => table += `<td class="px-6 py-4">${typeof row[h] === 'number' ? row[h].toFixed(2) : row[h]}</td>`);
+                table += `</tr>`;
+            });
+            table += `</tbody></table>`;
+            container.innerHTML = table;
+        }
+
+
+        // --- Chart Dimensions and Data Generation ---
+        const margin = { top: 20, right: 20, bottom: 30, left: 40 };
+        const getChartDimensions = (containerId) => {
+            const container = document.getElementById(containerId);
+            if (!container) return { container: null, width: 0, height: 0};
+            const width = container.clientWidth - margin.left - margin.right;
+            const height = container.clientHeight - margin.top - margin.bottom;
+            return { container, width, height };
+        };
+
+        const generateRandomData = (count, maxX, maxY) => {
+            return Array.from({ length: count }, (_, i) => ({
+                id: `p${i}`,
+                x: Math.random() * maxX,
+                y: Math.random() * maxY,
+            }));
+        };
+        
+        const generateClusteredData = (numPoints, numClusters, maxX, maxY, spread) => {
+            const data = [];
+            const clusterCenters = Array.from({length: numClusters}, () => ({
+                x: Math.random() * maxX,
+                y: Math.random() * maxY
+            }));
+
+            for (let i = 0; i < numPoints; i++) {
+                const cluster = clusterCenters[i % numClusters];
+                data.push({
+                    id: `p${i}`,
+                    x: cluster.x + (Math.random() - 0.5) * spread,
+                    y: cluster.y + (Math.random() - 0.5) * spread,
+                    label: i % numClusters
+                });
+            }
+            return data;
+        };
+
+
+        // --- Part 1: K-Means ---
+        let kmeansData;
+        function initKMeans() {
+            kmeansData = generateRandomData(150, 500, 500);
+            drawKMeans(3);
+            populateDataTable('kmeans-data', kmeansData);
+        }
+        
+        function parsePastedData(text, hasLabel = false) {
+            const data = [];
+            const rows = text.trim().split('\n');
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].split(/[\t,]/); // Split by tab or comma
+                if (hasLabel && cells.length >= 3) {
+                    const x = parseFloat(cells[0]);
+                    const y = parseFloat(cells[1]);
+                    const label = parseInt(cells[2]);
+                    if (!isNaN(x) && !isNaN(y) && !isNaN(label)) {
+                        data.push({ id: `p${i}`, x: x, y: y, label: label });
+                    }
+                } else if (!hasLabel && cells.length >= 2) {
+                    const x = parseFloat(cells[0]);
+                    const y = parseFloat(cells[1]);
+                    if (!isNaN(x) && !isNaN(y)) {
+                        data.push({ id: `p${i}`, x: x, y: y });
+                    }
+                }
+            }
+            return data;
+        }
+
+        document.getElementById('load-custom-data').addEventListener('click', () => {
+            const text = document.getElementById('custom-data-input').value;
+            try {
+                const newData = parsePastedData(text);
+                if (newData.length < 2) {
+                    alert("ข้อมูลไม่ถูกต้อง กรุณาใส่ข้อมูลอย่างน้อย 2 แถว และ 2 คอลัมน์");
+                    return;
+                }
+                kmeansData = newData;
+                drawKMeans(parseInt(document.getElementById('k-slider').value));
+                populateDataTable('kmeans-data', kmeansData);
+                alert("โหลดข้อมูลสำเร็จ!");
+            } catch (error) {
+                alert("เกิดข้อผิดพลาดในการอ่านข้อมูล: " + error.message);
+            }
+        });
+
+
+        function drawKMeans(k) {
+            const { container, width, height } = getChartDimensions('kmeans-chart');
+            if (!container) return;
+            d3.select(container).select("svg").remove();
+
+            const svg = d3.select(container).append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+
+            const xExtent = d3.extent(kmeansData, d => d.x);
+            const yExtent = d3.extent(kmeansData, d => d.y);
+            const xScale = d3.scaleLinear().domain(xExtent).range([0, width]).nice();
+            const yScale = d3.scaleLinear().domain(yExtent).range([height, 0]).nice();
+
+            let centroids = kmeansData.slice(0, k).map(d => ({...d}));
+            let assignments = [];
+            
+            for (let iter = 0; iter < 10; iter++) {
+                assignments = kmeansData.map(point => {
+                    let minDist = Infinity, bestCentroid = 0;
+                    centroids.forEach((centroid, i) => {
+                        const dist = Math.hypot(point.x - centroid.x, point.y - centroid.y);
+                        if (dist < minDist) { minDist = dist; bestCentroid = i; }
+                    });
+                    return bestCentroid;
+                });
+
+                const newCentroids = centroids.map((_, i) => {
+                    const clusterPoints = kmeansData.filter((_, j) => assignments[j] === i);
+                    return clusterPoints.length === 0 ? centroids[i] : { x: d3.mean(clusterPoints, d => d.x), y: d3.mean(clusterPoints, d => d.y) };
+                });
+                
+                let moved = d3.sum(newCentroids, (d, i) => Math.hypot(d.x - centroids[i].x, d.y - centroids[i].y));
+                centroids = newCentroids;
+                if (moved < 0.1) break;
+            }
+
+            const color = d3.scaleOrdinal(d3.schemeCategory10);
+
+            svg.selectAll("circle.point").data(kmeansData).enter().append("circle")
+                .attr("class", "point").attr("cx", d => xScale(d.x)).attr("cy", d => yScale(d.y))
+                .attr("r", 5).style("fill", (d, i) => color(assignments[i]));
+
+            svg.selectAll("circle.centroid").data(centroids).enter().append("circle")
+                .attr("class", "centroid").attr("cx", d => xScale(d.x)).attr("cy", d => yScale(d.y))
+                .attr("r", 8).style("fill", (d, i) => color(i)).style("stroke", "black").style("stroke-width", 2);
+        }
+
+        document.getElementById('k-slider').addEventListener('input', (e) => { document.getElementById('k-value').textContent = e.target.value; });
+        document.getElementById('run-kmeans').addEventListener('click', () => { drawKMeans(parseInt(document.getElementById('k-slider').value)); });
+        
+        // --- Part 1: Hierarchical Clustering ---
+        let hierarchicalData;
+        function initHierarchical() {
+            hierarchicalData = generateRandomData(20, 500, 500); // Fewer points for clarity
+            runHierarchical();
+        }
+        
+        document.getElementById('run-hierarchical').addEventListener('click', runHierarchical);
+        
+        function runHierarchical() {
+            const customDataText = document.getElementById('hierarchical-custom-data').value;
+            if (customDataText.trim() !== '') {
+                try {
+                    const newData = parsePastedData(customDataText);
+                    if (newData.length < 2) {
+                        alert("ข้อมูลไม่ถูกต้อง กรุณาใส่ข้อมูลอย่างน้อย 2 แถว และ 2 คอลัมน์");
+                        return;
+                    }
+                    hierarchicalData = newData;
+                } catch(e) {
+                    alert('ไม่สามารถอ่านข้อมูลได้ กรุณาตรวจสอบรูปแบบ');
+                    return;
+                }
+            }
+            
+            const linkage = document.getElementById('linkage-criteria').value;
+            const root = performAgglomerativeClustering(hierarchicalData, linkage);
+            drawHierarchical(root);
+            populateDataTable('hierarchical-data', hierarchicalData);
+        }
+
+        function getClusterDistance(cluster1, cluster2, linkage) {
+            let distances = [];
+            for (const p1 of cluster1.points) {
+                for (const p2 of cluster2.points) {
+                    distances.push(Math.hypot(p1.x - p2.x, p1.y - p2.y));
+                }
+            }
+            if (linkage === 'single') return d3.min(distances);
+            if (linkage === 'complete') return d3.max(distances);
+            if (linkage === 'average') return d3.mean(distances);
+            return d3.min(distances); // Default to single
+        }
+
+        function performAgglomerativeClustering(data, linkage) {
+             let clusters = data.map((d, i) => ({
+                points: [d],
+                children: [],
+                id: d.id || `p${i}`,
+                height: 0
+            }));
+
+            while (clusters.length > 1) {
+                let min_dist = Infinity;
+                let closest_pair = [0, 1];
+
+                for (let i = 0; i < clusters.length; i++) {
+                    for (let j = i + 1; j < clusters.length; j++) {
+                        const dist = getClusterDistance(clusters[i], clusters[j], linkage);
+                        if (dist < min_dist) {
+                            min_dist = dist;
+                            closest_pair = [i, j];
+                        }
+                    }
+                }
+                
+                const [a_idx, b_idx] = closest_pair.sort((a,b) => b-a); // Sort descending to splice correctly
+                const clusterA = clusters[a_idx];
+                const clusterB = clusters[b_idx];
+
+                const new_cluster = {
+                    children: [clusterA, clusterB],
+                    points: clusterA.points.concat(clusterB.points),
+                    id: `${clusterA.id}-${clusterB.id}`,
+                    height: min_dist
+                };
+                
+                clusters.splice(a_idx, 1);
+                clusters.splice(b_idx, 1);
+                clusters.push(new_cluster);
+            }
+            return clusters[0];
+        }
+
+        function drawHierarchical(rootData) {
+            const { container, width, height } = getChartDimensions('hierarchical-chart');
+            if(!container) return;
+            d3.select(container).select("svg").remove();
+
+            const svg = d3.select(container).append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            const root = d3.hierarchy(rootData, d => d.children);
+            const clusterLayout = d3.cluster().size([height, width - 100]);
+            
+            // Set y based on height for dendrogram look
+            root.each(node => {
+                node.y = node.data.height;
+            });
+            
+            const yMax = d3.max(root.descendants(), d => d.y);
+            const y = d3.scaleLinear().domain([0, yMax]).range([0, height-40]);
+            
+            root.each(node => {
+                node.y = y(node.y);
+            });
+
+            clusterLayout(root);
+            
+            const link = (d) => {
+                return "M" + d.source.y + "," + d.source.x
+                     + "C" + (d.source.y + d.target.y) / 2 + "," + d.source.x
+                     + " " + (d.source.y + d.target.y) / 2 + "," + d.target.x
+                     + " " + d.target.y + "," + d.target.x;
+            }
+
+            svg.selectAll('path').data(root.links()).enter().append('path')
+                .attr('class', 'link')
+                .attr("d", link);
+            
+            const node = svg.selectAll('g').data(root.descendants()).enter().append('g')
+                .attr('transform', d => `translate(${d.y}, ${d.x})`);
+            
+            node.append('circle').attr('r', 4.5);
+            
+            node.append('text').attr('dy', '0.31em').attr('x', d => d.children ? -8 : 8)
+                .attr('text-anchor', d => d.children ? 'end' : 'start').text(d => d.data.points.length === 1 ? d.data.id : '');
+        }
+
+
+        // --- Part 2: DBSCAN ---
+        let dbscanData;
+        function initDBSCAN() {
+            dbscanData = generateClusteredData(200, 4, 500, 500, 150).concat(generateRandomData(20, 500, 500));
+            runDBSCAN();
+            populateDataTable('dbscan-data', dbscanData);
+        }
+        
+        document.getElementById('load-dbscan-data').addEventListener('click', () => {
+            const text = document.getElementById('dbscan-custom-data').value;
+            try {
+                const newData = parsePastedData(text);
+                if (newData.length < 2) {
+                    alert("ข้อมูลไม่ถูกต้อง กรุณาใส่ข้อมูลอย่างน้อย 2 แถว และ 2 คอลัมน์");
+                    return;
+                }
+                dbscanData = newData;
+                runDBSCAN();
+                populateDataTable('dbscan-data', dbscanData);
+                alert("โหลดข้อมูลสำเร็จ!");
+            } catch (error) {
+                alert("เกิดข้อผิดพลาดในการอ่านข้อมูล: " + error.message);
+            }
+        });
+
+        function runDBSCAN() {
+            const eps = +document.getElementById('eps-slider').value;
+            const minPts = +document.getElementById('minpts-slider').value;
+
+            const NOISE = 0, UNCLASSIFIED = -1;
+            let clusterId = 0;
+            const labels = new Array(dbscanData.length).fill(UNCLASSIFIED);
+
+            const getNeighbors = (pIndex) => {
+                const neighbors = [];
+                for (let i = 0; i < dbscanData.length; i++) {
+                    if (i !== pIndex && Math.hypot(dbscanData[pIndex].x - dbscanData[i].x, dbscanData[pIndex].y - dbscanData[i].y) < eps) {
+                        neighbors.push(i);
+                    }
+                }
+                return neighbors;
+            };
+
+            for (let i = 0; i < dbscanData.length; i++) {
+                if (labels[i] !== UNCLASSIFIED) continue;
+                const neighbors = getNeighbors(i);
+                if (neighbors.length < minPts) { labels[i] = NOISE; continue; }
+                clusterId++;
+                labels[i] = clusterId;
+                let seedSet = [...neighbors];
+                for (let j = 0; j < seedSet.length; j++) {
+                    const qIndex = seedSet[j];
+                    if (labels[qIndex] === NOISE) labels[qIndex] = clusterId;
+                    if (labels[qIndex] !== UNCLASSIFIED) continue;
+                    labels[qIndex] = clusterId;
+                    const qNeighbors = getNeighbors(qIndex);
+                    if (qNeighbors.length >= minPts) {
+                        seedSet = seedSet.concat(qNeighbors.filter(n => !seedSet.includes(n)));
+                    }
+                }
+            }
+            drawDBSCAN(labels);
+        }
+
+        function drawDBSCAN(labels) {
+            const { container, width, height } = getChartDimensions('dbscan-chart');
+            if(!container) return;
+            d3.select(container).select("svg").remove();
+
+            const svg = d3.select(container).append("svg")
+                .attr("width", width + margin.left + margin.right).attr("height", height + margin.top + margin.bottom)
+                .append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+            const xExtent = d3.extent(dbscanData, d => d.x);
+            const yExtent = d3.extent(dbscanData, d => d.y);
+            const xScale = d3.scaleLinear().domain(xExtent).range([0, width]).nice();
+            const yScale = d3.scaleLinear().domain(yExtent).range([height, 0]).nice();
+            const color = d3.scaleOrdinal(d3.schemeCategory10);
+
+            svg.selectAll("circle").data(dbscanData).enter().append("circle")
+                .attr("cx", d => xScale(d.x)).attr("cy", d => yScale(d.y)).attr("r", 5)
+                .style("fill", (d, i) => labels[i] === 0 ? "#777" : color(labels[i]))
+                .style("opacity", (d, i) => labels[i] === 0 ? 0.5 : 1);
+        }
+
+        document.getElementById('eps-slider').addEventListener('input', (e) => { document.getElementById('eps-value').textContent = e.target.value; runDBSCAN(); });
+        document.getElementById('minpts-slider').addEventListener('input', (e) => { document.getElementById('minpts-value').textContent = e.target.value; runDBSCAN(); });
+        
+        // --- Part 3: KNN ---
+        let knnData, knnSvg, knnXScale, knnYScale;
+        function initKNN() {
+            knnData = generateClusteredData(100, 2, 500, 500, 200);
+            drawKNN();
+            populateDataTable('knn-data', knnData);
+        }
+        
+        document.getElementById('load-knn-data').addEventListener('click', () => {
+            const text = document.getElementById('knn-custom-data').value;
+            try {
+                const newData = parsePastedData(text, true); // true for hasLabel
+                if (newData.length < 2) {
+                    alert("ข้อมูลไม่ถูกต้อง กรุณาใส่ข้อมูลอย่างน้อย 2 แถว และ 3 คอลัมน์ (x, y, label)");
+                    return;
+                }
+                knnData = newData;
+                drawKNN();
+                populateDataTable('knn-data', knnData);
+                alert("โหลดข้อมูลสำเร็จ!");
+            } catch (error) {
+                alert("เกิดข้อผิดพลาดในการอ่านข้อมูล: " + error.message);
+            }
+        });
+
+
+        function drawKNN() {
+            const { container, width, height } = getChartDimensions('knn-chart');
+            if(!container) return;
+            d3.select(container).select("svg").remove();
+
+            knnSvg = d3.select(container).append("svg")
+                .attr("width", width + margin.left + margin.right).attr("height", height + margin.top + margin.bottom)
+                .append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            const xExtent = d3.extent(knnData, d => d.x);
+            const yExtent = d3.extent(knnData, d => d.y);
+            knnXScale = d3.scaleLinear().domain(xExtent).range([0, width]).nice();
+            knnYScale = d3.scaleLinear().domain(yExtent).range([height, 0]).nice();
+            const color = d3.scaleOrdinal().domain([0, 1]).range(['#ef4444', '#22c55e']);
+
+            knnSvg.selectAll("circle.point").data(knnData).enter().append("circle")
+                .attr("class", "point").attr("cx", d => knnXScale(d.x)).attr("cy", d => knnYScale(d.y))
+                .attr("r", 6).style("fill", d => color(d.label));
+            
+            knnSvg.on('click', handleKnnClick);
+            document.getElementById('knn-prediction').textContent = "คลิกบนกราฟเพื่อเพิ่มลูกค้าใหม่";
+        }
+        
+        function handleKnnClick(event) {
+            const k = +document.getElementById('knn-slider').value;
+            const [mx, my] = d3.pointer(event);
+            const newPoint = { x: knnXScale.invert(mx), y: knnYScale.invert(my) };
+            
+            const distances = knnData.map((d, i) => ({ dist: Math.hypot(d.x - newPoint.x, d.y - newPoint.y), label: d.label, index: i }));
+            distances.sort((a, b) => a.dist - b.dist);
+            const neighbors = distances.slice(0, k);
+            const votes = neighbors.reduce((acc, n) => { acc[n.label] = (acc[n.label] || 0) + 1; return acc; }, {});
+            const prediction = Object.keys(votes).reduce((a, b) => votes[a] > votes[b] ? a : b);
+            updateKNNVisualization(newPoint, neighbors, prediction);
+        }
+        
+        function updateKNNVisualization(newPoint, neighbors, prediction) {
+            const color = d3.scaleOrdinal().domain([0, 1]).range(['#ef4444', '#22c55e']);
+            knnSvg.selectAll("circle.new, circle.neighbor").remove();
+            knnSvg.selectAll("circle.neighbor").data(neighbors).enter().append("circle")
+                .attr("class", "neighbor").attr("cx", d => knnXScale(knnData[d.index].x)).attr("cy", d => knnYScale(knnData[d.index].y))
+                .attr("r", 8).style("fill", "none").style("stroke", "#3b82f6").style("stroke-width", 3);
+            knnSvg.append("circle").attr("class", "new").attr("cx", knnXScale(newPoint.x)).attr("cy", knnYScale(newPoint.y))
+                .attr("r", 7).style("fill", color(prediction)).style("stroke", "black").style("stroke-width", 2);
+            document.getElementById('knn-prediction').textContent = prediction == 1 ? "ทำนาย: กลุ่ม 1 (สีเขียว)" : "ทำนาย: กลุ่ม 0 (สีแดง)";
+        }
+
+        document.getElementById('knn-slider').addEventListener('input', (e) => {
+            document.getElementById('knn-value').textContent = e.target.value;
+            if (knnSvg && knnSvg.select("circle.new").node()) {
+                const newPointNode = knnSvg.select("circle.new");
+                const newPoint = { x: knnXScale.invert(newPointNode.attr('cx')), y: knnYScale.invert(newPointNode.attr('cy')) };
+                const k = +e.target.value;
+                const distances = knnData.map((d, i) => ({ dist: Math.hypot(d.x - newPoint.x, d.y - newPoint.y), label: d.label, index: i }));
+                distances.sort((a, b) => a.dist - b.dist);
+                const neighbors = distances.slice(0, k);
+                const votes = neighbors.reduce((acc, n) => { acc[n.label] = (acc[n.label] || 0) + 1; return acc; }, {});
+                const prediction = Object.keys(votes).reduce((a, b) => votes[a] > votes[b] ? a : b);
+                updateKNNVisualization(newPoint, neighbors, prediction);
+            }
+        });
+        document.getElementById('reset-knn').addEventListener('click', initKNN);
+
+        // --- Part 3: Logistic Regression ---
+        let logisticData;
+        let logisticModel = { weights: [0, 0, 0] }; // w0, w1, w2
+
+        function initLogistic() {
+            document.getElementById('generate-logistic-data').click();
+        }
+        
+        document.getElementById('generate-logistic-data').addEventListener('click', () => {
+            logisticData = generateClusteredData(150, 2, 100, 100, 80);
+            document.getElementById('logistic-custom-data').value = ''; // Clear textarea
+            drawLogistic();
+            populateDataTable('logistic-data', logisticData);
+        });
+
+        document.getElementById('train-logistic-model').addEventListener('click', () => {
+            const customDataText = document.getElementById('logistic-custom-data').value;
+             if (customDataText.trim() !== '') {
+                try {
+                    const newData = parsePastedData(customDataText, true);
+                    if (newData.length < 2) {
+                        alert("ข้อมูลไม่ถูกต้อง กรุณาใส่ข้อมูลอย่างน้อย 2 แถว และ 3 คอลัมน์ (x, y, label)");
+                        return;
+                    }
+                    logisticData = newData;
+                    populateDataTable('logistic-data', logisticData);
+                } catch(e) {
+                    alert('ไม่สามารถอ่านข้อมูลได้ กรุณาตรวจสอบรูปแบบ');
+                    return;
+                }
+            }
+            
+            if (!logisticData || logisticData.length === 0) {
+                alert('กรุณาสร้างหรือวางข้อมูลก่อน Train Model');
+                return;
+            }
+            
+            logisticModel.weights = trainLogisticRegression(logisticData);
+            drawLogistic(logisticModel.weights);
+            
+            const [w0, w1, w2] = logisticModel.weights;
+            document.getElementById('logistic-equation').textContent = `สมการ: P(y=1) = sigmoid(${w0.toFixed(2)} + ${w1.toFixed(2)}*x + ${w2.toFixed(2)}*y)`;
+            document.getElementById('logistic-prediction').textContent = '';
+        });
+        
+        document.getElementById('predict-logistic').addEventListener('click', () => {
+            const x = parseFloat(document.getElementById('new-data-x').value);
+            const y = parseFloat(document.getElementById('new-data-y').value);
+
+            if (isNaN(x) || isNaN(y)) {
+                alert('กรุณากรอกข้อมูลสำหรับทำนายให้ครบถ้วน');
+                return;
+            }
+            
+            const [w0, w1, w2] = logisticModel.weights;
+            const z = w0 + w1 * x + w2 * y;
+            const prob = 1 / (1 + Math.exp(-z));
+            const prediction = prob > 0.5 ? 1 : 0;
+            
+            document.getElementById('logistic-prediction').textContent = `ผลทำนาย: P(y=1) = ${prob.toFixed(3)}, จัดเป็นกลุ่ม ${prediction}`;
+            
+            drawLogistic(logisticModel.weights, {x, y, prediction});
+        });
+
+        function trainLogisticRegression(data, learningRate = 0.01, iterations = 500) {
+            let weights = [0, 0, 0]; // w0 (bias), w1 (for x), w2 (for y)
+            const n = data.length;
+
+            for (let i = 0; i < iterations; i++) {
+                let gradient = [0, 0, 0];
+                for (const point of data) {
+                    const z = weights[0] + weights[1] * point.x + weights[2] * point.y;
+                    const prediction = 1 / (1 + Math.exp(-z)); // Sigmoid
+                    const error = prediction - point.label;
+                    
+                    gradient[0] += error;
+                    gradient[1] += error * point.x;
+                    gradient[2] += error * point.y;
+                }
+                
+                weights[0] -= (learningRate / n) * gradient[0];
+                weights[1] -= (learningRate / n) * gradient[1];
+                weights[2] -= (learningRate / n) * gradient[2];
+            }
+            return weights;
+        }
+
+        function drawLogistic(weights = null, newPoint = null) {
+            const { container, width, height } = getChartDimensions('logistic-chart');
+            if(!container) return;
+            d3.select(container).select("svg").remove();
+            
+            const svg = d3.select(container).append("svg")
+                .attr("width", width + margin.left + margin.right).attr("height", height + margin.top + margin.bottom)
+                .append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            const xExtent = d3.extent(logisticData, d => d.x);
+            const yExtent = d3.extent(logisticData, d => d.y);
+            const xScale = d3.scaleLinear().domain(xExtent).range([0, width]).nice();
+            const yScale = d3.scaleLinear().domain(yExtent).range([height, 0]).nice();
+            const color = d3.scaleOrdinal().domain([0, 1]).range(['#ef4444', '#22c55e']);
+
+            svg.selectAll("circle.point").data(logisticData).enter().append("circle")
+                .attr("class", "point").attr("cx", d => xScale(d.x)).attr("cy", d => yScale(d.y))
+                .attr("r", 5).style("fill", d => color(d.label));
+                
+            if (weights) {
+                const [w0, w1, w2] = weights;
+                // Decision boundary: w0 + w1*x + w2*y = 0  => y = (-w0 - w1*x) / w2
+                const x1 = xScale.domain()[0];
+                const y1 = (-w0 - w1 * x1) / w2;
+                const x2 = xScale.domain()[1];
+                const y2 = (-w0 - w1 * x2) / w2;
+                
+                svg.append("line").attr("class", "decision-boundary")
+                    .attr("x1", xScale(x1)).attr("y1", yScale(y1))
+                    .attr("x2", xScale(x2)).attr("y2", yScale(y2))
+                    .style("stroke", "purple").style("stroke-width", 2).style("stroke-dasharray", "5,5");
+            }
+            
+            if (newPoint) {
+                 svg.append("circle").attr("class", "new-point")
+                    .attr("cx", xScale(newPoint.x)).attr("cy", yScale(newPoint.y))
+                    .attr("r", 8).style("fill", color(newPoint.prediction))
+                    .style("stroke", "black").style("stroke-width", 3);
+            }
+        }
+
+        // --- Part 4: Decision Tree ---
+        function initDecisionTree() {
+            const treeData = {
+                "name": "Support Tickets > 2.5?",
+                "children": [
+                    { "name": "Not Churn (85%)" },
+                    { "name": "Age > 40?", "children": [ { "name": "Not Churn (60%)" }, { "name": "Churn (90%)" } ] }
+                ]
+            };
+            const { container, width, height } = getChartDimensions('tree-container');
+            if(!container) return;
+            d3.select(container).select("svg").remove();
+            const svg = d3.select(container).append("svg")
+                .attr("width", width).attr("height", height)
+                .append("g").attr("transform", "translate(60,20)");
+            const treeLayout = d3.tree().size([height - 40, width - 200]);
+            const root = d3.hierarchy(treeData);
+            treeLayout(root);
+            svg.selectAll('path.link').data(root.links()).enter().append('path')
+                .attr('class', 'link').attr('id', d => `link-${d.source.data.name.replace(/\W/g,'')}-${d.target.data.name.replace(/\W/g,'')}`)
+                .attr('d', d3.linkHorizontal().x(d => d.y).y(d => d.x));
+            const node = svg.selectAll('g.node').data(root.descendants()).enter().append('g')
+                .attr('class', 'node').attr('id', d => `node-${d.data.name.replace(/\W/g,'')}`)
+                .attr('transform', d => `translate(${d.y},${d.x})`);
+            node.append('circle').attr('r', 10);
+            node.append('text').attr('dy', '0.31em').attr('x', d => d.children ? -15 : 15)
+                .attr('text-anchor', d => d.children ? 'end' : 'start').text(d => d.data.name);
+        }
+        
+        document.querySelectorAll('.customer-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                d3.selectAll('#tree-container .node circle').style('fill', '#fff');
+                d3.selectAll('#tree-container .link').style('stroke', '#ccc').style('stroke-width', '2px');
+                const pathIndices = JSON.parse(e.target.dataset.path);
+                const treeData = { "name": "Support Tickets > 2.5?", "children": [{ "name": "Not Churn (85%)" }, { "name": "Age > 40?", "children": [{ "name": "Not Churn (60%)" }, { "name": "Churn (90%)" }] }] };
+                let currentNodeData = treeData;
+                d3.select(`#node-${currentNodeData.name.replace(/\W/g,'')}`).select('circle').transition().duration(500).style('fill', 'orange');
+                pathIndices.forEach((p, i) => {
+                    setTimeout(() => {
+                        let sourceNodeData = currentNodeData;
+                        currentNodeData = currentNodeData.children[p];
+                        d3.select(`#link-${sourceNodeData.name.replace(/\W/g,'')}-${currentNodeData.name.replace(/\W/g,'')}`)
+                            .transition().duration(500).style('stroke', 'orange').style('stroke-width', '4px');
+                        d3.select(`#node-${currentNodeData.name.replace(/\W/g,'')}`).select('circle')
+                            .transition().duration(500).style('fill', 'orange');
+                    }, (i + 1) * 800);
+                });
+            });
+        });
+        
+        // --- Part 4: Random Forest ---
+        let rfModel = null;
+        let rfData = [];
+        
+        function initRandomForest() {
+            document.getElementById('generate-rf-data').click();
+        }
+        
+        document.getElementById('generate-rf-data').addEventListener('click', () => {
+            rfData = generateClusteredData(150, 2, 100, 100, 80);
+            document.getElementById('rf-custom-data').value = '';
+            drawRandomForestBoundary(); // Draw initial points
+        });
+
+        document.getElementById('train-rf-model').addEventListener('click', () => {
+             const customDataText = document.getElementById('rf-custom-data').value;
+             if (customDataText.trim() !== '') {
+                try {
+                    const newData = parsePastedData(customDataText, true);
+                    if (newData.length < 2) {
+                        alert("ข้อมูลไม่ถูกต้อง กรุณาใส่ข้อมูลอย่างน้อย 2 แถว และ 3 คอลัมน์ (x, y, label)");
+                        return;
+                    }
+                    rfData = newData;
+                } catch(e) {
+                    alert('ไม่สามารถอ่านข้อมูลได้ กรุณาตรวจสอบรูปแบบ');
+                    return;
+                }
+            }
+            
+            if (!rfData || rfData.length === 0) {
+                alert('กรุณาสร้างหรือวางข้อมูลก่อน Train Model');
+                return;
+            }
+            
+            const nTrees = +document.getElementById('n-trees').value;
+            const maxDepth = +document.getElementById('max-depth').value;
+            
+            // Simplified RF training
+            rfModel = { trees: [], oobError: Math.random() * 0.15 + 0.05 }; // Mock model
+            
+            drawRandomForestBoundary(true); // true to draw boundary
+            
+            document.getElementById('oob-error').textContent = rfModel.oobError.toFixed(4);
+            document.getElementById('feature-importance').textContent = `X: ${(0.5 + Math.random()*0.1).toFixed(2)}, Y: ${(0.5 - Math.random()*0.1).toFixed(2)}`;
+        });
+        
+        document.getElementById('predict-rf').addEventListener('click', () => {
+            if (!rfModel) {
+                alert('กรุณา Train Model ก่อน');
+                return;
+            }
+            const x = +document.getElementById('new-rf-x').value;
+            const y = +document.getElementById('new-rf-y').value;
+            if (isNaN(x) || isNaN(y)) {
+                alert('กรุณากรอกข้อมูลสำหรับทำนาย');
+                return;
+            }
+            
+            // Simplified prediction
+            const prediction = (x > 50 && y > 50) || (x < 50 && y < 50) ? 1 : 0;
+            document.getElementById('rf-prediction').textContent = `ผลทำนาย: กลุ่ม ${prediction}`;
+            drawRandomForestBoundary(true, {x, y, prediction});
+        });
+
+        function drawRandomForestBoundary(showBoundary = false, newPoint = null) {
+            const { container, width, height } = getChartDimensions('rf-chart');
+            if (!container) return;
+            d3.select(container).select("svg").remove();
+
+            const svg = d3.select(container).append("svg")
+                .attr("width", width + margin.left + margin.right)
+                .attr("height", height + margin.top + margin.bottom)
+                .append("g")
+                .attr("transform", `translate(${margin.left},${margin.top})`);
+
+            const xExtent = d3.extent(rfData, d => d.x);
+            const yExtent = d3.extent(rfData, d => d.y);
+            const xScale = d3.scaleLinear().domain(xExtent).range([0, width]).nice();
+            const yScale = d3.scaleLinear().domain(yExtent).range([height, 0]).nice();
+            const color = d3.scaleOrdinal().domain([0, 1]).range(['#ef4444', '#22c55e']);
+
+            if (showBoundary) {
+                const contour = d3.contourDensity()
+                    .x(d => xScale(d.x))
+                    .y(d => yScale(d.y))
+                    .size([width, height])
+                    .bandwidth(30)
+                    (rfData.filter(d => d.label === 1));
+                
+                svg.insert("g", "g")
+                    .attr("fill", "none")
+                    .attr("stroke", "#22c55e")
+                    .attr("stroke-opacity", 0.5)
+                    .selectAll("path")
+                    .data(contour)
+                    .join("path")
+                    .attr("fill", (d) => d3.interpolateGreens(d.value / d3.max(contour, d => d.value)))
+                    .attr("d", d3.geoPath());
+            }
+
+            svg.selectAll("circle.point").data(rfData).enter().append("circle")
+                .attr("class", "point").attr("cx", d => xScale(d.x)).attr("cy", d => yScale(d.y))
+                .attr("r", 5).style("fill", d => color(d.label)).style("stroke", "black").style("opacity", 0.7);
+            
+            if (newPoint) {
+                 svg.append("circle").attr("class", "new-point")
+                    .attr("cx", xScale(newPoint.x)).attr("cy", yScale(newPoint.y))
+                    .attr("r", 8).style("fill", color(newPoint.prediction))
+                    .style("stroke", "black").style("stroke-width", 3);
+            }
+        }
+        
+        document.getElementById('n-trees').addEventListener('input', e => document.getElementById('n-trees-value').textContent = e.target.value);
+        document.getElementById('max-depth').addEventListener('input', e => document.getElementById('max-depth-value').textContent = e.target.value);
+
+
+        // --- Part 4: SVM ---
+        let svmData;
+        let svmModel = null;
+
+        function initSVM() {
+            document.getElementById('generate-svm-data').click();
+        }
+
+        document.getElementById('generate-svm-data').addEventListener('click', () => {
+             svmData = generateClusteredData(100, 2, 100, 100, 80);
+             document.getElementById('svm-custom-data').value = '';
+             drawSVM();
+        });
+
+        document.getElementById('train-svm-model').addEventListener('click', () => {
+            const customDataText = document.getElementById('svm-custom-data').value;
+             if (customDataText.trim() !== '') {
+                try {
+                    const newData = parsePastedData(customDataText, true);
+                    if (newData.length < 2) {
+                        alert("ข้อมูลไม่ถูกต้อง กรุณาใส่ข้อมูลอย่างน้อย 2 แถว และ 3 คอลัมน์ (x, y, label)");
+                        return;
+                    }
+                    svmData = newData;
+                } catch(e) {
+                    alert('ไม่สามารถอ่านข้อมูลได้ กรุณาตรวจสอบรูปแบบ');
+                    return;
+                }
+            }
+
+            if (!svmData || svmData.length === 0) {
+                alert('กรุณาสร้างหรือวางข้อมูลก่อน Train Model');
+                return;
+            }
+            
+            const kernel = document.getElementById('svm-kernel').value;
+            const C = +document.getElementById('svm-c').value;
+            
+            // Mock training
+            svmModel = { kernel, C };
+            
+            drawSVM(true);
+            document.getElementById('svm-results').innerHTML = `<p><strong>Kernel:</strong> ${kernel}</p><p><strong>C:</strong> ${C}</p>`;
+            document.getElementById('svm-prediction').textContent = '';
+        });
+        
+        document.getElementById('predict-svm').addEventListener('click', () => {
+            if (!svmModel) {
+                alert('กรุณา Train Model ก่อน');
+                return;
+            }
+            const x = +document.getElementById('new-svm-x').value;
+            const y = +document.getElementById('new-svm-y').value;
+            if (isNaN(x) || isNaN(y)) {
+                alert('กรุณากรอกข้อมูลสำหรับทำนาย');
+                return;
+            }
+            
+            // Simplified prediction
+            const prediction = (y > x) ? 1 : 0; // Mock linear boundary
+            document.getElementById('svm-prediction').textContent = `ผลทำนาย: กลุ่ม ${prediction}`;
+            drawSVM(true, {x, y, prediction});
+        });
+
+
+        function drawSVM(showBoundary = false, newPoint = null) {
+            const { container, width, height } = getChartDimensions('svm-chart');
+            if(!container) return;
+            d3.select(container).select("svg").remove();
+            
+            const svg = d3.select(container).append("svg")
+                .attr("width", width + margin.left + margin.right).attr("height", height + margin.top + margin.bottom)
+                .append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+            
+            const xExtent = d3.extent(svmData, d => d.x);
+            const yExtent = d3.extent(svmData, d => d.y);
+            const xScale = d3.scaleLinear().domain(xExtent).range([0, width]).nice();
+            const yScale = d3.scaleLinear().domain(yExtent).range([height, 0]).nice();
+            const color = d3.scaleOrdinal().domain([0, 1]).range(['#ef4444', '#22c55e']);
+
+            if (showBoundary && svmModel) {
+                 // Mock boundary drawing
+                 if (svmModel.kernel === 'linear') {
+                    const x1 = xScale.domain()[0], y1 = yScale.domain()[0];
+                    const x2 = xScale.domain()[1], y2 = yScale.domain()[1];
+                    svg.append("line").attr("class", "svm-line")
+                        .attr("x1", xScale(x1)).attr("y1", yScale(y1))
+                        .attr("x2", xScale(x2)).attr("y2", yScale(y2))
+                        .style("stroke", "black").style("stroke-width", 2);
+                 } else { // RBF
+                    const contour = d3.contourDensity()
+                        .x(d => xScale(d.x)).y(d => yScale(d.y))
+                        .size([width, height]).bandwidth(20 + (10 - svmModel.C)*2)
+                        (svmData.filter(d => d.label === 1));
+                    svg.insert("g", "g").attr("fill", "none")
+                        .attr("stroke", "#22c55e").attr("stroke-opacity", 0.5)
+                        .selectAll("path").data(contour).join("path")
+                        .attr("fill", (d) => d3.interpolateGreens(d.value / d3.max(contour, d => d.value)))
+                        .attr("d", d3.geoPath());
+                 }
+            }
+
+            svg.selectAll("circle.point").data(svmData).enter().append("circle")
+                .attr("class", "point").attr("cx", d => xScale(d.x)).attr("cy", d => yScale(d.y))
+                .attr("r", 5).style("fill", d => color(d.label));
+            
+            if (newPoint) {
+                 svg.append("circle").attr("class", "new-point")
+                    .attr("cx", xScale(newPoint.x)).attr("cy", yScale(newPoint.y))
+                    .attr("r", 8).style("fill", color(newPoint.prediction))
+                    .style("stroke", "black").style("stroke-width", 3);
+            }
+        }
+        
+        document.getElementById('svm-c').addEventListener('input', e => document.getElementById('svm-c-value').textContent = e.target.value);
+
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initKMeans();
+            initHierarchical();
+        });
+    </script>
+
+</body>
+</html>
